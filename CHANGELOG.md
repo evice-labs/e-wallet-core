@@ -8,6 +8,7 @@ All notable changes to the Evice Wallet Core Module are documented in this file.
 - **Vendored SDK `v0.3.0` Libraries (`lib/`):**
   - Updated Linux shared library (`lib/x86_64-linux/libe_wallet_sdk.so`) built from `lez-wallet-sdk` `v0.3.0` (`rev 0eca403`), synced with `logos-execution-zone` `v0.4.0` and free of `libpcsclite` linkage.
   - Updated macOS Apple Silicon library (`lib/aarch64-darwin/libe_wallet_sdk.dylib`) from `lez-wallet-sdk` `CI (macOS)` run `46037997043`.
+  - Updated Windows x86_64 self-contained C-ABI library (`lib/x86_64-windows/e_wallet_sdk.dll`, `libe_wallet_sdk.dll.a`, `e_wallet_sdk.lib`) built from `e-wallet-sdk` `v0.3.0` (`rev f569f27`) with zero MinGW runtime DLL dependencies.
   - Synchronized generated C-ABI header (`lib/e_wallet_sdk.h`) including `e_wallet_get_gas_limit` and `e_wallet_get_transaction_status`.
 - **Module Version Bump:**
   - Promoted module version in `metadata.json` from `0.2.4` to `0.3.0`.
