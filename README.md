@@ -67,7 +67,7 @@ Manages the underlying RocksDB/JSON secure storage, master BIP39 seeds, and engi
 | `unlockWallet`      | `password: string`                         | Authenticates and decrypts keystore credentials.                                                           |
 | `changePassword`    | `oldPassword: string, newPassword: string` | Re-encrypts keystore storage and updates the master encryption passphrase via SDK FFI.                     |
 | `getSdkInfo`        | _(none)_                                   | Queries SDK runtime version, capability flags, and target network.                                         |
-| `getGasLimit`       | _(none)_                                   | Queries the active transaction gas limit seed (default: 34,000 units).                                     |
+| `getGasLimit`       | _(none)_                                   | Queries the active transaction gas limit seed (default: 10,000,000 units).                                 |
 | `setGasLimit`       | `limitStr: string`                         | Updates the transaction gas limit seed forwarded to SDK Engine and persistent state.                       |
 | `openStorageFolder` | `dataDir: string`                          | Launches platform-native file manager (`xdg-open` / `open` / `explorer`) to view persistent storage files. |
 | `isInitialized`     | _(none)_                                   | Returns `true` if engine is active and unlocked; otherwise `false`.                                        |
@@ -80,10 +80,10 @@ Derives and organizes transparent and shielded accounts, persisting account meta
 | :--------------------- | :-------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `createPublicAccount`  | `label: string`                                     | Derives a standard transparent LEZ account address.                                                                                                                              |
 | `createPrivateAccount` | `label: string`                                     | Derives a shielded zero-knowledge account for private transactions.                                                                                                              |
-| `listAllAccounts`      | _(none)_                                            | Returns a JSON array of all registered accounts, labels, types, integer-formatted balances, and native unit (`LGO`); returns `WalletLocked` when the vault is locked.                                |
+| `listAllAccounts`      | _(none)_                                            | Returns a JSON array of all registered accounts, labels, types, integer-formatted balances, native unit (`LGO`), `public_key` (for public accounts), and `private_receive_keys` (for private accounts); returns `WalletLocked` when the vault is locked. |
 | `setAccountLabel`      | `accountId: string, label: string, isPrivate: bool` | Updates human-readable label for an account.                                                                                                                                     |
 | `getBalance`           | `sessionId: string, accountId: string`              | Returns factual native balance for an account authorized under the active session (aggregates zero-knowledge circuit shielded pool and public pool for private accounts).        |
-| `resolveAccount`       | `input: string`                                     | Resolves an account identifier (raw Base58, prefixed `Public/...`, `Private/...`, or `*.lez` domain name) returning canonical address, privacy type, label, and local ownership. |
+| `resolveAccount`       | `input: string`                                     | Resolves an account identifier (Base58, `Public/...`, `Private/...`, `*.lez`, 66-char hex initial public key, or `npk:vpk` private receive keys) returning canonical address, privacy type, `recipient_kind`, label, and local ownership. |
 
 ### Domain 3: Asset Transfers & Transaction Lifecycle (`wallet_transfers`)
 
@@ -91,7 +91,7 @@ Orchestrates transfer proposal, input validation, and transaction tracking.
 
 | Method                  | Parameters                                                                                           | Description                                                                                                               |
 | :---------------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
-| `proposeNativeTransfer` | `sessionId: string, fromAccount: string, toAccountOrName: string, amountStr: string`                 | Proposes native asset transfer. Validates positive amount and delegates privacy-aware self-transfer checks to SDK engine. |
+| `proposeNativeTransfer` | `sessionId: string, fromAccount: string, toAccountOrName: string, amountStr: string`                 | Proposes native asset transfer (supporting Base58, `.lez`, initial public keys via `PublicForeign`, and `npk:vpk` via `PrivateForeign`). Validates positive amount and delegates privacy-aware self-transfer checks to SDK engine. |
 | `proposeTokenTransfer`  | `sessionId: string, fromHolding: string, toHolding: string, definitionId: string, amountStr: string` | Proposes transfer of fungible token program assets.                                                                       |
 | `listTokenHoldings`     | `sessionId: string`                                                                                  | Lists tracked token holdings accessible to the session.                                                                   |
 | `listAllTokenHoldings`  | _(none)_                                                                                             | Privileged query returning all registered token holdings in the keystore.                                                 |
@@ -171,10 +171,10 @@ Provides native host-level EmPoWer PoW mining telemetry, daemon orchestration, a
 
 | Method           | Parameters                                    | Description                                                                                                                                                                                                              |
 | :--------------- | :-------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `startPowMining` | _(none)_                                      | Starts EmPoWer PoW mining via `e_wallet_pow_start_mining` (`PUT /pow/mining/start`, `PUT /pow/auto-claim/start`, and background SHA-256 PoW solver).                                                                     |
+| `startPowMining` | _(none)_                                      | Starts EmPoWer PoW mining via `e_wallet_pow_start_mining` (`PUT /pow/mining/start`, `PUT /pow/auto-claim/start`).                                                                     |
 | `stopPowMining`  | _(none)_                                      | Stops EmPoWer PoW mining via `e_wallet_pow_stop_mining` (`PUT /pow/mining/stop`).                                                                                                                                        |
-| `getPowStatus`   | _(none)_                                      | Queries live mining telemetry (`is_mining`, `hash_rate`, `blocks_mined`, `unbridged_l1_balance`) via `e_wallet_pow_status`.                                                                                              |
-| `channelDeposit` | `recipientAccount: string, amountStr: string` | Bridges L1 rewards into a Transparent/Public LEZ account via `e_wallet_channel_deposit` (`POST /pow/claim`, `POST /channel/deposit`, and on-chain LEZ settlement) while enforcing the Asymmetric Deposit Trap guardrail. |
+| `getPowStatus`   | _(none)_                                      | Queries live L1 mining telemetry and spendable balance (`GET /pow/status`, `GET /pow/rewards/claimable`, `GET /wallet/{pk}/balance`) via `e_wallet_pow_status`.                                                                                              |
+| `channelDeposit` | `recipientAccount: string, amountStr: string` | Bridges L1 rewards into a Transparent/Public LEZ account via `e_wallet_channel_deposit` (`POST /pow/claim`, UTXO fee-reserve check, `POST /channel/deposit`) while enforcing the Asymmetric Deposit Trap guardrail. |
 
 ## 3. Vendored Libraries & Dependency Resolution
 
