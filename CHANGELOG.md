@@ -2,6 +2,14 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.4.0] - 2026-12-04
+
+### LEZ v0.4.1 Protocol & Foreign Recipient Sync
+- **Vendored Linux SDK Rebuild (`lib/x86_64-linux/libe_wallet_sdk.so`):**
+  - Rebuilt from `lez-wallet-sdk` pinned to `logos-execution-zone` tag `v0.4.1` (`rev 347821138182b9daf09b5a8472ef003d959f51b2`), including `get_zone_id()` support for Testnet v0.4 transaction authentication.
+  - Includes L1 ➝ LEZ Channel Bridge UTXO fee-reserve protection (`MIN_L1_FEE_RESERVE_UNITS`) and external `PublicForeign` (initial public key) / `PrivateForeign` (`npk:vpk`) recipient resolution & export (`public_key`, `private_receive_keys`, `recipient_kind`).
+  - Includes receipt-backed `get_transaction_status` (`"failed"` revert detection plus `fee_paid`, `gas_exec`, `gas_stor` receipt telemetry alongside nonce-based `"dropped"` detection).
+
 ## [v0.3.0] - 2026-11-28
 
 ### LEZ v0.4.0 & SDK v0.3.0 Synchronization
