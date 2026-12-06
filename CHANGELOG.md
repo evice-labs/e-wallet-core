@@ -2,6 +2,14 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.4.1] - 2026-12-06
+
+### Deterministic L1 ➝ LEZ Bridge Deposit Status
+- **Bridge Settlement IPC (`src/e_wallet_core_impl.h`, `src/e_wallet_core_impl.cpp`, `src/wallet_transfers.h`, `src/wallet_transfers.cpp`):**
+  - Added `getBridgeDepositStatus(txHash, depositOpId)` delegating to `e_wallet_get_bridge_deposit_status`.
+- **Vendored SDK Sync (`lib/e_wallet_sdk.h`, `lib/x86_64-linux/libe_wallet_sdk.so`):**
+  - Added `e_wallet_get_bridge_deposit_status` declaration to `lib/e_wallet_sdk.h` and rebuilt `lib/x86_64-linux/libe_wallet_sdk.so` from `lez-wallet-sdk` with submission-time `deposit_op_id`/`receipt_account_id` derivation and LEZ receipt PDA settlement verification.
+
 ## [v0.4.0] - 2026-12-04
 
 ### LEZ v0.4.1 Protocol & Foreign Recipient Sync
