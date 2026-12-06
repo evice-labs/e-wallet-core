@@ -107,6 +107,14 @@ std::string channel_deposit(FfiSdkEngine *engine, const std::string &account_id,
                             const std::string &amount_str);
 
 /**
+ * @brief Queries deterministic settlement status of an L1 ➝ LEZ
+ * `channelDeposit` transaction.
+ */
+std::string get_bridge_deposit_status(FfiSdkEngine *engine,
+                                      const std::string &tx_hash,
+                                      const std::string &deposit_op_id);
+
+/**
  * @brief Queries on-chain status of a transaction by hash.
  */
 std::string get_transaction_status(FfiSdkEngine *engine,

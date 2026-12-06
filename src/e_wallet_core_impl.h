@@ -128,6 +128,8 @@ public:
   std::string getPowStatus();
   std::string channelDeposit(const std::string &accountId,
                              const std::string &amountStr);
+  std::string getBridgeDepositStatus(const std::string &txHash,
+                                     const std::string &depositOpId);
 
 protected:
   // In-process host & test hook for C-ABI callback registration (not an RPC

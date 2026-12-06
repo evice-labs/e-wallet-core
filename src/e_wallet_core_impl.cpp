@@ -326,3 +326,10 @@ std::string EWalletCoreImpl::channelDeposit(const std::string &accountId,
                                             const std::string &amountStr) {
   return wallet_transfers::channel_deposit(m_engine, accountId, amountStr);
 }
+
+std::string
+EWalletCoreImpl::getBridgeDepositStatus(const std::string &txHash,
+                                        const std::string &depositOpId) {
+  return wallet_transfers::get_bridge_deposit_status(m_engine, txHash,
+                                                     depositOpId);
+}
