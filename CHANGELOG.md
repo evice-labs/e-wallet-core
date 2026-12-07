@@ -2,6 +2,14 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.4.2] - 2026-12-07
+
+### Multi-Actor Public Transaction IPC (`proposePubTx`)
+- **Contract Invocation IPC (`src/e_wallet_core_impl.h`, `src/e_wallet_core_impl.cpp`, `src/wallet_contracts.h`, `src/wallet_contracts.cpp`):**
+  - Added `proposePubTx(sessionId, mentionsJson, rootIndex, payerId, calldataHex, description)` delegating to `e_wallet_propose_pub_tx` for per-actor `program_id` selection, dual signer grants, and `PublicPda` admission seeds.
+- **Vendored SDK Sync (`lib/e_wallet_sdk.h`, `lib/x86_64-linux/libe_wallet_sdk.so`, `lib/aarch64-darwin/libe_wallet_sdk.dylib`):**
+  - Added `e_wallet_propose_pub_tx` declaration to `lib/e_wallet_sdk.h`, rebuilt Linux `lib/x86_64-linux/libe_wallet_sdk.so` from `lez-wallet-sdk` `v0.4.2`, and synced macOS Apple Silicon `lib/aarch64-darwin/libe_wallet_sdk.dylib` (`v0.4.2`) from `e-wallet-sdk` `CI (macOS)` run `47750095017`.
+
 ## [v0.4.1] - 2026-12-06
 
 ### Deterministic L1 ➝ LEZ Bridge Deposit Status

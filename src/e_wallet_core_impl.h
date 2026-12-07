@@ -121,6 +121,12 @@ public:
                                   const std::string &mentionsJson,
                                   const std::string &calldataHex,
                                   const std::string &description);
+  std::string proposePubTx(const std::string &sessionId,
+                           const std::string &mentionsJson,
+                           uint64_t rootIndex,
+                           const std::string &payerId,
+                           const std::string &calldataHex,
+                           const std::string &description);
 
   // Domain 9: EmPoWer PoW Mining & L1 -> LEZ Channel Bridge
   std::string startPowMining(uint64_t threads);

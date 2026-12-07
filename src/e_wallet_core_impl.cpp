@@ -306,6 +306,15 @@ std::string EWalletCoreImpl::proposeContractCall(
                                                  calldataHex, description);
 }
 
+std::string EWalletCoreImpl::proposePubTx(
+    const std::string &sessionId, const std::string &mentionsJson,
+    uint64_t rootIndex, const std::string &payerId,
+    const std::string &calldataHex, const std::string &description) {
+  return wallet_contracts::propose_pub_tx(
+      m_engine, sessionId, mentionsJson, static_cast<uint32_t>(rootIndex),
+      payerId, calldataHex, description);
+}
+
 // DOMAIN 9: EMPOWER POW MINING & L1 -> LEZ CHANNEL BRIDGE
 
 std::string EWalletCoreImpl::startPowMining(uint64_t threads) {
