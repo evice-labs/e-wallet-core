@@ -164,6 +164,7 @@ Orchestrates generic and explicit smart contract calls with calldata dispatch an
 | :-------------------- | :---------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `proposeTransaction`  | `sessionId: string, mentionsJson: string, calldataHex: string, description: string`                                     | Proposes generic smart contract transaction with validated account mentions array and hex calldata; enqueues request with `pending_approval` status. |
 | `proposeContractCall` | `sessionId: string, programId: string, payerId: string, mentionsJson: string, calldataHex: string, description: string` | Proposes explicit smart contract execution targeting `programId` paid by `payerId`, binding signer and mention actor states.                         |
+| `proposePubTx`        | `sessionId: string, mentionsJson: string, rootIndex: uint64, payerId: string, calldataHex: string, description: string` | Proposes an arbitrary multi-actor public transaction (`send_pub_tx_paid_by`) with per-actor `program_id`, dual signer grants, and `public_pda` seeds. |
 
 ### Domain 9: EmPoWer Proof-of-Work Mining & L1 ➝ LEZ Channel Bridge (`wallet_transfers`)
 
