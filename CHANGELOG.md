@@ -7,8 +7,8 @@ All notable changes to the Evice Wallet Core Module are documented in this file.
 ### Encrypted Recovery Phrase Export & Backup State IPC (`exportMnemonic`, `setSeedBackedUp`)
 - **Engine Lifecycle IPC (`src/e_wallet_core_impl.h`, `src/e_wallet_core_impl.cpp`, `src/wallet_engine.h`, `src/wallet_engine.cpp`):**
   - Added `exportMnemonic(password)` and `setSeedBackedUp(backedUp)` delegating to `e_wallet_export_mnemonic` and `e_wallet_set_seed_backed_up` with null-engine and empty-password guards.
-- **Vendored SDK Sync & Module Version Bump (`lib/e_wallet_sdk.h`, `lib/x86_64-linux/libe_wallet_sdk.so`, `metadata.json`):**
-  - Updated `lib/e_wallet_sdk.h` and rebuilt Linux `lib/x86_64-linux/libe_wallet_sdk.so` from `lez-wallet-sdk` `v0.4.3` (exposing `has_seed_vault` / `seed_backed_up` in `getSdkInfo` plus `e_wallet_export_mnemonic` and `e_wallet_set_seed_backed_up`; macOS `lib/aarch64-darwin/libe_wallet_sdk.dylib` remains on `v0.4.2` until synced from `e-wallet-sdk` macOS CI).
+- **Vendored SDK Sync & Module Version Bump (`lib/e_wallet_sdk.h`, `lib/x86_64-linux/libe_wallet_sdk.so`, `lib/aarch64-darwin/libe_wallet_sdk.dylib`, `metadata.json`):**
+  - Updated `lib/e_wallet_sdk.h` and rebuilt Linux `lib/x86_64-linux/libe_wallet_sdk.so` from `lez-wallet-sdk` `v0.4.3` (exposing `has_seed_vault` / `seed_backed_up` in `getSdkInfo` plus `e_wallet_export_mnemonic` and `e_wallet_set_seed_backed_up`), and synced macOS Apple Silicon `lib/aarch64-darwin/libe_wallet_sdk.dylib` (`v0.4.3`) from `e-wallet-sdk` `CI (macOS)` run `48256749783`.
   - Bumped module version in `metadata.json` to `0.4.3`.
 - **Integration Tests (`tests/test_e_wallet_core.cpp`):**
   - Added coverage for uninitialized `exportMnemonic` / `setSeedBackedUp` guards, `getSdkInfo` backup flags, password-gated `exportMnemonic`, `setSeedBackedUp(true)`, and post-`changePassword` seed vault re-keying.
