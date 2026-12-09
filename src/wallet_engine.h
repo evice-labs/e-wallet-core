@@ -55,6 +55,16 @@ std::string change_password(FfiSdkEngine *engine,
                             const std::string &new_password);
 
 /**
+ * @brief Decrypts and exports the BIP39 recovery phrase after password check.
+ */
+std::string export_mnemonic(FfiSdkEngine *engine, const std::string &password);
+
+/**
+ * @brief Persists whether the user has backed up their recovery phrase.
+ */
+std::string set_seed_backed_up(FfiSdkEngine *engine, bool backed_up);
+
+/**
  * @brief Queries engine version, API version, and supported capabilities.
  */
 std::string get_sdk_info(FfiSdkEngine *engine);

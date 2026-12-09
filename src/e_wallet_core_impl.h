@@ -37,6 +37,8 @@ public:
   std::string unlockWallet(const std::string &password);
   std::string changePassword(const std::string &oldPassword,
                              const std::string &newPassword);
+  std::string exportMnemonic(const std::string &password);
+  std::string setSeedBackedUp(bool backedUp);
   std::string getSdkInfo();
   std::string openStorageFolder(const std::string &dataDir);
   std::string getGasLimit();
