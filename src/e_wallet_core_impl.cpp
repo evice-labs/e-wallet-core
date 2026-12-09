@@ -77,6 +77,14 @@ std::string EWalletCoreImpl::changePassword(const std::string &oldPassword,
   return wallet_engine::change_password(m_engine, oldPassword, newPassword);
 }
 
+std::string EWalletCoreImpl::exportMnemonic(const std::string &password) {
+  return wallet_engine::export_mnemonic(m_engine, password);
+}
+
+std::string EWalletCoreImpl::setSeedBackedUp(bool backedUp) {
+  return wallet_engine::set_seed_backed_up(m_engine, backedUp);
+}
+
 std::string EWalletCoreImpl::getSdkInfo() {
   return wallet_engine::get_sdk_info(m_engine);
 }

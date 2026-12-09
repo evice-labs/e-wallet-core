@@ -107,6 +107,27 @@ std::string change_password(FfiSdkEngine *engine,
   return wallet_helpers::consume_ffi_string(raw);
 }
 
+std::string export_mnemonic(FfiSdkEngine *engine, const std::string &password) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (password.empty()) {
+    return wallet_helpers::make_error_json("Password cannot be empty");
+  }
+
+  char *raw = e_wallet_export_mnemonic(engine, password.c_str());
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
+std::string set_seed_backed_up(FfiSdkEngine *engine, bool backed_up) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+
+  char *raw = e_wallet_set_seed_backed_up(engine, backed_up);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
 std::string get_sdk_info(FfiSdkEngine *engine) {
   if (!engine) {
     return wallet_helpers::make_error_json("Wallet engine is not initialized");

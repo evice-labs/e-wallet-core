@@ -239,6 +239,10 @@ void test_uninitialized_guard() {
     // 7. Contract propose guard
     assert(json::parse(wallet.proposeTransaction("sess_1", "[\"acc_1\"]", "0102", "desc"))["ok"] == false);
 
+    // 8. Seed backup & export guards
+    assert(json::parse(wallet.exportMnemonic("testpass123"))["ok"] == false);
+    assert(json::parse(wallet.setSeedBackedUp(true))["ok"] == false);
+
     std::cout << "  ✓ All uninitialized guards passed\n";
 }
 
@@ -277,6 +281,22 @@ void test_engine_lifecycle_and_accounts() {
     auto createJson = json::parse(createRes);
     assert(createJson["ok"] == true);
     assert(createJson.contains("mnemonic"));
+    std::string createdMnemonic = createJson["mnemonic"].get<std::string>();
+
+    // Seed vault backup status & password-gated export
+    auto createdInfo = json::parse(wallet.getSdkInfo());
+    assert(createdInfo["ok"] == true);
+    assert(createdInfo["has_seed_vault"] == true);
+    assert(createdInfo["seed_backed_up"] == false);
+
+    assert(json::parse(wallet.exportMnemonic("wrongpass"))["ok"] == false);
+    auto exportJson = json::parse(wallet.exportMnemonic("testpass123"));
+    assert(exportJson["ok"] == true);
+    assert(exportJson["mnemonic"] == createdMnemonic);
+
+    assert(json::parse(wallet.setSeedBackedUp(true))["ok"] == true);
+    auto backedUpInfo = json::parse(wallet.getSdkInfo());
+    assert(backedUpInfo["seed_backed_up"] == true);
 
     // Create public account
     std::string pubAccRes = wallet.createPublicAccount("Main Spending");
@@ -312,6 +332,10 @@ void test_engine_lifecycle_and_accounts() {
     assert(json::parse(wallet.lockWallet())["ok"] == true);
     assert(json::parse(wallet.unlockWallet("wrongpass"))["ok"] == false);
     assert(json::parse(wallet.unlockWallet("newpass456"))["ok"] == true);
+    assert(json::parse(wallet.exportMnemonic("testpass123"))["ok"] == false);
+    auto rekeyedExport = json::parse(wallet.exportMnemonic("newpass456"));
+    assert(rekeyedExport["ok"] == true);
+    assert(rekeyedExport["mnemonic"] == createdMnemonic);
 
     // Open storage folder
     assert(json::parse(wallet.openStorageFolder(""))["ok"] == true);

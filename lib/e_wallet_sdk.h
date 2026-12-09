@@ -343,6 +343,17 @@ char *e_wallet_change_password(struct FfiSdkEngine *engine,
                                const char *new_password);
 
 /**
+ * Export the encrypted BIP-39 recovery phrase after verifying `password`.
+ * Returns JSON: `{"ok":true, "mnemonic":"word1 word2 ..."}` or `{"ok":false, "error":"..."}`.
+ */
+char *e_wallet_export_mnemonic(struct FfiSdkEngine *engine, const char *password);
+
+/**
+ * Mark whether the user has confirmed backing up their recovery phrase.
+ */
+char *e_wallet_set_seed_backed_up(struct FfiSdkEngine *engine, bool backed_up);
+
+/**
  * Create a new public account with an optional label.
  */
 char *e_wallet_create_account_public(struct FfiSdkEngine *engine, const char *label);
