@@ -1,10 +1,10 @@
 ## Evice Wallet Core
 
-> Logos Basecamp Core Module wrapping the Evice Evice Wallet SDK via modern C++20 and C-ABI FFI. Provides robust capabilities for keystore management, multi-account derivation, asset transfers, dApp Provider SDK handshakes, interactive transaction approvals, and plain-language effect simulation.
+> Logos Basecamp Core Module wrapping the Evice Wallet SDK via modern C++20 and C-ABI FFI. Provides robust capabilities for keystore management, multi-account derivation, asset transfers, dApp Provider SDK handshakes, interactive transaction approvals, and plain-language effect simulation.
 
 ## 1. System Architecture & Design Pattern
 
-Following the idiomatic patterns of the Logos Ecosystem (such as `logos-delivery-module`), `e-wallet-core` is architected using a **domain-modular coordinator pattern** (Facade / Mediator pattern). The master coordinator (`EWalletCoreImpl`) acts as the entry point and lifecycle manager, delegating domain-specific logic to modular sub-systems:
+The `e-wallet-core` module is architected using a **domain-modular coordinator pattern** (Facade / Mediator pattern). The master coordinator (`EWalletCoreImpl`) acts as the entry point and lifecycle manager, delegating domain-specific logic to modular sub-systems:
 
 ```
 e-wallet-core/
@@ -65,8 +65,10 @@ Manages the underlying RocksDB/JSON secure storage, master BIP39 seeds, and engi
 | `restoreWallet`     | `mnemonic: string, password: string`       | Restores wallet keystore from a 12, 15, 18, 21, or 24-word BIP-39 recovery phrase.                         |
 | `lockWallet`        | _(none)_                                   | Clears sensitive decryption keys and sessions from volatile memory.                                        |
 | `unlockWallet`      | `password: string`                         | Authenticates and decrypts keystore credentials.                                                           |
-| `changePassword`    | `oldPassword: string, newPassword: string` | Re-encrypts keystore storage and updates the master encryption passphrase via SDK FFI.                     |
-| `getSdkInfo`        | _(none)_                                   | Queries SDK runtime version, capability flags, and target network.                                         |
+| `changePassword`    | `oldPassword: string, newPassword: string` | Re-encrypts keystore and seed vault storage and updates the master encryption passphrase via SDK FFI.        |
+| `exportMnemonic`    | `password: string`                         | Decrypts and returns the BIP-39 recovery phrase (`{"ok":true,"mnemonic":"..."}`) after passphrase verification. |
+| `setSeedBackedUp`   | `backedUp: bool`                           | Persists whether the user has confirmed backing up their recovery phrase (`sdk_state.json`).                 |
+| `getSdkInfo`        | _(none)_                                   | Queries SDK runtime version, capability flags (`has_seed_vault`, `seed_backed_up`), and target network.      |
 | `getGasLimit`       | _(none)_                                   | Queries the active transaction gas limit seed (default: 10,000,000 units).                                 |
 | `setGasLimit`       | `limitStr: string`                         | Updates the transaction gas limit seed forwarded to SDK Engine and persistent state.                       |
 | `openStorageFolder` | `dataDir: string`                          | Launches platform-native file manager (`xdg-open` / `open` / `explorer`) to view persistent storage files. |
@@ -180,9 +182,9 @@ Provides native host-level EmPoWer PoW mining telemetry, daemon orchestration, a
 
 ## 3. Vendored Libraries & Dependency Resolution
 
-Following the standard design pattern of `logos-delivery-module`:
+Pre-compiled Rust FFI libraries and system packages under `lib/` are structured and resolved as follows:
 
-- **`lib/e_wallet_sdk.h`**: Vendored C-ABI function declarations and struct layouts for the Evice Evice Wallet Rust SDK.
+- **`lib/e_wallet_sdk.h`**: Vendored C-ABI function declarations and struct layouts for the Evice Wallet Rust SDK.
 - **`lib/<nix-system>/libe_wallet_sdk.{so,dylib}`**: Vendored pre-compiled C-ABI shared library implementing cryptography, state machines, and RPC bindings, one per platform (`x86_64-linux`, `aarch64-darwin`). `logos-module-builder` picks the one for the system it builds on. The macOS library is `cargo build --release -p sdk-ffi` of e-wallet-sdk v0.1.1 (`libsdk_ffi.dylib`), renamed, with its install name set to `@rpath/libe_wallet_sdk.dylib` and re-signed ad hoc.
 - **Logos SDK Headers & Packages**: System headers such as `<logos_module_context.h>` and dependencies (`nlohmann_json`, `pcsclite`) are resolved automatically via Nix and `logos-module-builder` (declared in `metadata.json`), keeping the repository clean and avoiding redundant in-tree vendoring.
 
@@ -219,7 +221,7 @@ nix develop --command bash -c "g++ -std=c++20 \
 The integration test runner executes 5 sequential verification suites:
 
 1. **Uninitialized Engine Guards**: Asserts that all public methods fail safely with descriptive JSON errors when called prior to `initEngine()`.
-2. **Engine Lifecycle & Multi-Account Derivation**: Tests wallet creation, mnemonic restoration, public/private account derivation, keystore passphrase rotation (`changePassword`), storage directory inspection, and lock/unlock cycles.
+2. **Engine Lifecycle & Multi-Account Derivation**: Tests wallet creation, mnemonic restoration, password-gated recovery phrase export (`exportMnemonic`), backup status tracking (`setSeedBackedUp`, `getSdkInfo`), public/private account derivation, keystore & seed vault passphrase rotation (`changePassword`), storage directory inspection, and lock/unlock cycles.
 3. **dApp Provider SDK & Session Security**: Tests connection handshakes, scoped account access grants (`"read"` / `"propose"`), balance query gating, and session revocation.
 4. **Asset Transfers, Interactive Approvals & Effect Simulation**: Tests transfer validation (zero amount & self-transfer rejection), approval prompt callback interception, plain-language simulation decoding, and deferred approval submission.
 5. **Identity Accountability, LNS Domain Resolution & Smart Contracts**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, and generic smart contract transaction queuing, status tracking, and cancellation.
