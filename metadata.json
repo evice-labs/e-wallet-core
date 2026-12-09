@@ -1,7 +1,7 @@
 {
   "name": "e_wallet_core",
   "display_name": "Wallez Module",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "type": "core",
   "interface": "universal",
   "category": "wallet",
