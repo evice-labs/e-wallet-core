@@ -101,6 +101,10 @@ std::string change_password(FfiSdkEngine *engine,
     return wallet_helpers::make_error_json(
         "New password must be at least 8 characters");
   }
+  if (old_password == new_password) {
+    return wallet_helpers::make_error_json(
+        "New password must be different from current password");
+  }
 
   char *raw = e_wallet_change_password(engine, old_password.c_str(),
                                        new_password.c_str());
