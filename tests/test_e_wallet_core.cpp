@@ -325,12 +325,20 @@ void test_engine_lifecycle_and_accounts() {
     assert(json::parse(wallet.unlockWallet("testpass123"))["ok"] == true);
 
     // Passphrase rotation (change password)
+    std::string sameChange = wallet.changePassword("testpass123", "testpass123");
+    assert(json::parse(sameChange)["ok"] == false);
     std::string badChange = wallet.changePassword("wrongpass", "newpass456");
     assert(json::parse(badChange)["ok"] == false);
     std::string goodChange = wallet.changePassword("testpass123", "newpass456");
     assert(json::parse(goodChange)["ok"] == true);
     assert(json::parse(wallet.lockWallet())["ok"] == true);
     assert(json::parse(wallet.unlockWallet("wrongpass"))["ok"] == false);
+
+    // Failed initEngine must NOT destroy the existing initialized engine handle
+    assert(json::parse(wallet.initEngine(testDir, "wrongpass"))["ok"] == false);
+    assert(wallet.isInitialized());
+    assert(json::parse(wallet.getSdkInfo())["ok"] == true);
+
     assert(json::parse(wallet.unlockWallet("newpass456"))["ok"] == true);
     assert(json::parse(wallet.exportMnemonic("testpass123"))["ok"] == false);
     auto rekeyedExport = json::parse(wallet.exportMnemonic("newpass456"));
