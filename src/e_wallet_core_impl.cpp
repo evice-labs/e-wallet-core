@@ -35,19 +35,18 @@ std::string EWalletCoreImpl::hasWallet(const std::string &dataDir) {
 
 std::string EWalletCoreImpl::initEngine(const std::string &dataDir,
                                         const std::string &password) {
-  if (m_engine) {
-    wallet_engine::destroy_engine(m_engine);
-    m_engine = nullptr;
-    m_initialized = false;
-  }
-
-  m_dataDir = dataDir;
-  m_engine = wallet_engine::init_engine(dataDir, password);
-  if (!m_engine) {
+  FfiSdkEngine *new_engine = wallet_engine::init_engine(dataDir, password);
+  if (!new_engine) {
     return wallet_helpers::make_error_json(
         "Failed to initialize wallet engine at path: " + dataDir);
   }
 
+  if (m_engine) {
+    wallet_engine::destroy_engine(m_engine);
+  }
+
+  m_engine = new_engine;
+  m_dataDir = dataDir;
   m_initialized = true;
   nlohmann::json res = {{"ok", true},
                         {"dataDir", dataDir},

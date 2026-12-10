@@ -2,6 +2,17 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.4.4] - 2026-12-10
+
+### Non-Destructive Engine Initialization & Passphrase Validation
+- **Engine Lifecycle Safety (`src/e_wallet_core_impl.cpp`, `src/wallet_engine.cpp`):**
+  - Updated `EWalletCoreImpl::initEngine` to initialize the candidate `FfiSdkEngine` before destroying and replacing an existing live `m_engine`, preventing failed `initEngine` calls (e.g., wrong passphrase) from leaving `m_engine == nullptr`.
+  - Added `old_password == new_password` validation in `wallet_engine::change_password`.
+- **Vendored Linux SDK Sync, Tests & Version Bump (`lib/x86_64-linux/libe_wallet_sdk.so`, `tests/test_e_wallet_core.cpp`, `metadata.json`):**
+  - Rebuilt Linux `lib/x86_64-linux/libe_wallet_sdk.so` from `lez-wallet-sdk` `v0.4.4`.
+  - Extended `test_engine_lifecycle_and_accounts` to verify unchanged-password rejection and non-destructive `initEngine` failure behavior.
+  - Bumped module version in `metadata.json` to `0.4.4`.
+
 ## [v0.4.3] - 2026-12-09
 
 ### Encrypted Recovery Phrase Export & Backup State IPC (`exportMnemonic`, `setSeedBackedUp`)
