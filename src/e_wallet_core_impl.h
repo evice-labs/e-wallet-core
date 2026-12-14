@@ -139,6 +139,25 @@ public:
   std::string getBridgeDepositStatus(const std::string &txHash,
                                      const std::string &depositOpId);
 
+  // Domain 10: Native LEZ v0.4 NFTs (wallet_nft)
+  std::string registerNftProgram(const std::string &programId);
+  std::string listNftPrograms();
+  std::string listNfts(const std::string &accountId, bool includeEmpty);
+  std::string listNftCollections(const std::string &accountId);
+  std::string getNftDetail(const std::string &accountId,
+                           const std::string &nftProgramId);
+  std::string transferNft(const std::string &sessionId,
+                          const std::string &fromAccount,
+                          const std::string &toAccountOrKeys,
+                          const std::string &nftProgramId,
+                          const std::string &definitionId);
+  std::string initializeNftHolding(const std::string &sessionId,
+                                   const std::string &accountId,
+                                   const std::string &definitionId,
+                                   const std::string &nftProgramId);
+  std::string listPendingNftCredits();
+  std::string claimPendingNftCredits();
+
 protected:
   // In-process host & test hook for C-ABI callback registration (not an RPC
   // wire method)

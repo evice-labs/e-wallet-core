@@ -681,6 +681,34 @@ void test_identity_contracts_and_names() {
     assert(json::parse(wallet.cancelRequest(callReqId))["ok"] == true);
     std::cout << "  ✓ Explicit smart contract call proposed and cancelled: " << callReqId << "\n";
 
+    // --- Sub-test G: Native LEZ v0.4 NFT Domain ---
+    std::string nftProgsRes = wallet.listNftPrograms();
+    auto nftProgsJson = json::parse(nftProgsRes);
+    assert(nftProgsJson["ok"] == true);
+    assert(nftProgsJson["programs"].size() >= 1);
+    std::cout << "  ✓ NFT programs listed: " << nftProgsJson["programs"][0] << "\n";
+
+    std::string nftsRes = wallet.listNfts("", false);
+    auto nftsJson = json::parse(nftsRes);
+    assert(nftsJson["ok"] == true);
+    assert(nftsJson["nfts"].is_array());
+
+    std::string nftColsRes = wallet.listNftCollections("");
+    auto nftColsJson = json::parse(nftColsRes);
+    assert(nftColsJson["ok"] == true);
+    assert(nftColsJson["collections"].is_array());
+
+    std::string privAccRes = wallet.createPrivateAccount("NFT Private");
+    auto privAccJson = json::parse(privAccRes);
+    assert(privAccJson["ok"] == true);
+    std::string privNftId = privAccJson["account_id"].get<std::string>();
+
+    // Transferring an unowned NFT must fail cleanly before approval
+    assert(json::parse(wallet.grantAccountAccess(sessId, privNftId, "propose"))["ok"] == true);
+    std::string badNftTx = wallet.transferNft(sessId, privNftId, aliceId, "", "");
+    assert(json::parse(badNftTx)["ok"] == false);
+    std::cout << "  ✓ NFT enumeration & ownership validation verified\n";
+
     std::filesystem::remove_all(testDir);
     std::cout << "  ✓ All Identity, LNS, and Smart Contract tests passed successfully\n";
 }

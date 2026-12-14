@@ -1,0 +1,70 @@
+#pragma once
+
+#include "../lib/e_wallet_sdk.h"
+#include <string>
+
+namespace wallet_nft {
+
+/**
+ * @brief Registers an additional LEZ v0.4 NFT program ID to scan across
+ * wallet accounts.
+ */
+std::string register_nft_program(FfiSdkEngine *engine,
+                                 const std::string &program_id);
+
+/**
+ * @brief Lists all tracked NFT program IDs (including the canonical LEZ v0.4
+ * NFT program).
+ */
+std::string list_nft_programs(FfiSdkEngine *engine);
+
+/**
+ * @brief Lists NFT holdings across all accounts or filtered by `account_id`.
+ */
+std::string list_nfts(FfiSdkEngine *engine, const std::string &account_id,
+                      bool include_empty);
+
+/**
+ * @brief Lists NFT holdings grouped by collection (`definition_id`).
+ */
+std::string list_nft_collections(FfiSdkEngine *engine,
+                                 const std::string &account_id);
+
+/**
+ * @brief Inspects a specific NFT holding account and resolves collection
+ * metadata.
+ */
+std::string get_nft_detail(FfiSdkEngine *engine, const std::string &account_id,
+                           const std::string &nft_program_id);
+
+/**
+ * @brief Proposes an NFT transfer (`nft_core::Message::Transfer`).
+ */
+std::string transfer_nft(FfiSdkEngine *engine, const std::string &session_id,
+                         const std::string &from_account,
+                         const std::string &to_account_or_keys,
+                         const std::string &nft_program_id,
+                         const std::string &definition_id);
+
+/**
+ * @brief Proposes initializing an account's NFT holding slot
+ * (`nft_core::Message::InitializeHolding`).
+ */
+std::string initialize_nft_holding(FfiSdkEngine *engine,
+                                   const std::string &session_id,
+                                   const std::string &account_id,
+                                   const std::string &definition_id,
+                                   const std::string &nft_program_id);
+
+/**
+ * @brief Lists pending unclaimed private NFT credits in the publication
+ * mailbox.
+ */
+std::string list_pending_nft_credits(FfiSdkEngine *engine);
+
+/**
+ * @brief Claims all pending private NFT credits (`receive_pending_message`).
+ */
+std::string claim_pending_nft_credits(FfiSdkEngine *engine);
+
+} // namespace wallet_nft
