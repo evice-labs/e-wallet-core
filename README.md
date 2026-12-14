@@ -36,6 +36,8 @@ e-wallet-core/
 │   ├── wallet_names.cpp
 │   ├── wallet_contracts.h        # Domain: Generic smart contract transaction invocations
 │   ├── wallet_contracts.cpp
+│   ├── wallet_nft.h              # Domain: Native LEZ NFT holdings, collections & transfers
+│   ├── wallet_nft.cpp
 │   └── wallet_helpers.h          # RAII memory management, JSON helpers & hex utilities
 ├── tests/
 │   └── test_e_wallet_core.cpp    # End-to-end integration test runner
@@ -48,7 +50,7 @@ e-wallet-core/
 
 - **Pure Modern C++20**: Standard library types (`std::string`, `std::vector`, `uint64_t`, `int64_t`, `std::unique_ptr`). No hard dependencies on heavyweight GUI frameworks (Qt plugin bindings and LIDL RPC glue are generated automatically by `logos-module-builder`).
 - **Master Coordinator (`EWalletCoreImpl`)**: Inherits from `LogosModuleContext` (`#include <logos_module_context.h>`), allowing seamless lifecycle integration within Logos Basecamp. Coordinates active engine handles and dispatches incoming RPC calls.
-- **Separation of Concerns**: Each business domain lives in its own translation unit under dedicated namespaces (`wallet_engine`, `wallet_accounts`, `wallet_transfers`, `wallet_sessions`, `wallet_approval`, `wallet_identity`, `wallet_names`, `wallet_contracts`).
+- **Separation of Concerns**: Each business domain lives in its own translation unit under dedicated namespaces (`wallet_engine`, `wallet_accounts`, `wallet_transfers`, `wallet_sessions`, `wallet_approval`, `wallet_identity`, `wallet_names`, `wallet_contracts`, `wallet_nft`).
 - **RAII Memory Safety**: C-ABI string allocations dynamically allocated by Rust FFI (`*mut c_char`) are immediately captured by `wallet_helpers::consume_ffi_string()`, ensuring zero memory leaks and automatic deallocation via `e_wallet_free_string()`.
 - **Defensive Error Handling**: Every public method validates engine handle initialization and argument validity upfront, returning structured JSON error payloads instead of risking null-pointer dereferences or segmentation faults.
 
@@ -104,7 +106,7 @@ Orchestrates transfer proposal, input validation, and transaction tracking.
 
 #### Transfer Invariant & Pool-Aware Validation
 
-In compliance with the LEZ state model and LP-0021 specifications, `wallet_transfers::propose_native_transfer` adheres strictly to the single source of truth in `lez-wallet-sdk`:
+In compliance with the LEZ state model, `wallet_transfers::propose_native_transfer` adheres strictly to the single source of truth in `lez-wallet-sdk`:
 
 - **Direct Delegation:** Forwards `sessionId`, `fromAccount`, `toAccountOrName`, and `amountStr` directly to `e_wallet_propose_native_transfer` without fragile redundant client-side string validations or domain-ignorant ID truncation.
 - **Protocol-Adaptive Transaction Status Query (`getTransactionStatus`):** Dispatches directly to `e_wallet_get_transaction_status` to query sequencer inclusion, execution receipt (`"confirmed"` vs `"failed"`, `fee_paid`, `gas_exec`, `gas_stor`), and nonce-based `"dropped"` detection by 32-byte hex hash. This allows the host UI (QML) to reconcile transaction lifecycle states natively via module IPC without violating Basecamp's zero-network sandbox boundaries.
@@ -180,12 +182,28 @@ Provides native host-level EmPoWer PoW mining telemetry, daemon orchestration, a
 | `channelDeposit`         | `recipientAccount: string, amountStr: string` | Bridges L1 rewards into a Transparent/Public LEZ account via `e_wallet_channel_deposit` (`POST /pow/claim`, UTXO fee-reserve check, `POST /channel/deposit`) while enforcing the Asymmetric Deposit Trap guardrail, returning `tx_hash`, `amount_deposited`, `recipient_account_id`, `channel_id`, `deposit_op_id`, and `receipt_account_id`. |
 | `getBridgeDepositStatus` | `txHash: string, depositOpId: string`         | Queries deterministic L1 ➝ LEZ settlement status (`l1_submitted`, `l1_included`, `finalized`, or `l1_offline`) against L1 `/cryptarchia/transaction/:id` and the LEZ bridge deposit receipt PDA via `e_wallet_get_bridge_deposit_status`. |
 
+### Domain 10: Native NFT Wallet & Private Credits (`wallet_nft`)
+
+Exposes non-fungible token (`nft_core`) collection discovery, transparent metadata status reporting, holding slot initialization, public and unlinkable private-to-private transfers, and pending private credit claiming without bypassing Basecamp's approval and sandbox boundaries. See the [SDK NFT Wallet docs](https://github.com/evice-labs/e-wallet-sdk/blob/main/docs/nft-wallet/README.md).
+
+| Method | Parameters | Description |
+| :-- | :-- | :-- |
+| `registerNftProgram` | `programId: string` | Registers an additional LEZ NFT program ID alongside the default testnet `nft_core` program (`DCRRy1brERFcJyHeUXHi84MLrwBB2gxM53kuT9Wxmw6w`). |
+| `listNftPrograms` | _(none)_ | Lists all tracked NFT program IDs in persistent SDK state. |
+| `listNfts` | `sessionId: string` | Enumerates owned NFTs across local accounts with `NftMetadataStatus` without hiding unresolvable metadata. |
+| `listNftCollections` | `sessionId: string` | Groups held NFTs by `(nft_program_id, definition_id)` with owned counts and collection metadata. |
+| `getNftDetail` | `nftProgramId: string, definitionId: string, accountId: string` | Fetches full decoded state and metadata for a specific NFT holding. |
+| `transferNft` | `fromAccount: string, toAccountOrName: string, nftProgramId: string, definitionId: string` | Proposes an NFT transfer via `propose_nft_transfer` (supporting Base58, `Public/`, `Private/`, `npk:vpk`, and `.lez`). |
+| `initializeNftHolding` | `accountId: string, nftProgramId: string, definitionId: string` | Initializes the prerequisite `nft_core` holding slot on an account prior to receiving NFTs. |
+| `listPendingNftCredits` | _(none)_ | Discovers incoming shielded private NFT transfers (`owned_pending_messages`) ready to be claimed. |
+| `claimPendingNftCredits` | `recipientAccount: string` | Claims incoming private NFT credits onto `recipientAccount` via `receive_pending_message`. |
+
 ## 3. Vendored Libraries & Dependency Resolution
 
 Pre-compiled Rust FFI libraries and system packages under `lib/` are structured and resolved as follows:
 
 - **`lib/e_wallet_sdk.h`**: Vendored C-ABI function declarations and struct layouts for the Evice Wallet Rust SDK.
-- **`lib/<nix-system>/libe_wallet_sdk.{so,dylib}`**: Vendored pre-compiled C-ABI shared library implementing cryptography, state machines, and RPC bindings, one per platform (`x86_64-linux`, `aarch64-darwin`). `logos-module-builder` picks the one for the system it builds on. The macOS library is `cargo build --release -p sdk-ffi` of e-wallet-sdk v0.1.1 (`libsdk_ffi.dylib`), renamed, with its install name set to `@rpath/libe_wallet_sdk.dylib` and re-signed ad hoc.
+- **`lib/<nix-system>/libe_wallet_sdk.{so,dylib}`**: Vendored pre-compiled C-ABI shared library implementing cryptography, state machines, and RPC bindings, one per platform (`x86_64-linux`, `aarch64-darwin`). `logos-module-builder` picks the one for the system it builds on. The macOS library is built from `sdk-ffi` (`libsdk_ffi.dylib`), renamed, with its install name set to `@rpath/libe_wallet_sdk.dylib` and re-signed ad hoc.
 - **Logos SDK Headers & Packages**: System headers such as `<logos_module_context.h>` and dependencies (`nlohmann_json`, `pcsclite`) are resolved automatically via Nix and `logos-module-builder` (declared in `metadata.json`), keeping the repository clean and avoiding redundant in-tree vendoring.
 
 ## 4. Building & Running Integration Tests
@@ -224,7 +242,7 @@ The integration test runner executes 5 sequential verification suites:
 2. **Engine Lifecycle & Multi-Account Derivation**: Tests wallet creation, mnemonic restoration, password-gated recovery phrase export (`exportMnemonic`), backup status tracking (`setSeedBackedUp`, `getSdkInfo`), public/private account derivation, keystore & seed vault passphrase rotation (`changePassword`), storage directory inspection, and lock/unlock cycles.
 3. **dApp Provider SDK & Session Security**: Tests connection handshakes, scoped account access grants (`"read"` / `"propose"`), balance query gating, and session revocation.
 4. **Asset Transfers, Interactive Approvals & Effect Simulation**: Tests transfer validation (zero amount & self-transfer rejection), approval prompt callback interception, plain-language simulation decoding, and deferred approval submission.
-5. **Identity Accountability, LNS Domain Resolution & Smart Contracts**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, and generic smart contract transaction queuing, status tracking, and cancellation.
+5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, and NFT program registration, collection/asset enumeration, and unowned transfer rejection.
 
 ## 5. CI/CD Workflows
 
