@@ -391,6 +391,65 @@ char *e_wallet_set_account_label(struct FfiSdkEngine *engine,
  */
 char *e_wallet_sdk_info(struct FfiSdkEngine *engine);
 
+/**
+ * Register an additional LEZ v0.4 NFT program ID to track across accounts.
+ */
+char *e_wallet_register_nft_program(struct FfiSdkEngine *engine, const char *program_id);
+
+/**
+ * List all tracked NFT program IDs (including the canonical LEZ v0.4 NFT program).
+ */
+char *e_wallet_list_nft_programs(struct FfiSdkEngine *engine);
+
+/**
+ * List all NFTs held by the wallet (or filtered to `account_id_opt`).
+ */
+char *e_wallet_list_all_nfts(struct FfiSdkEngine *engine,
+                             const char *account_id_opt,
+                             bool include_empty);
+
+/**
+ * List NFT holdings grouped by collection (`definition_id`).
+ */
+char *e_wallet_list_all_nft_collections(struct FfiSdkEngine *engine,
+                                        const char *account_id_opt);
+
+/**
+ * Inspect a single NFT holding account (`account_id`) and resolve its collection metadata.
+ */
+char *e_wallet_get_nft_detail(struct FfiSdkEngine *engine,
+                              const char *account_id,
+                              const char *nft_program_id_opt);
+
+/**
+ * Propose an NFT transfer (`nft_core::Message::Transfer`).
+ */
+char *e_wallet_propose_nft_transfer(struct FfiSdkEngine *engine,
+                                    const char *session_id,
+                                    const char *from_account,
+                                    const char *to_account_or_keys,
+                                    const char *nft_program_id_opt,
+                                    const char *definition_id_opt);
+
+/**
+ * Propose initializing an account's NFT holding slot (`nft_core::Message::InitializeHolding`).
+ */
+char *e_wallet_propose_nft_initialize_holding(struct FfiSdkEngine *engine,
+                                              const char *session_id,
+                                              const char *account_id,
+                                              const char *definition_id,
+                                              const char *nft_program_id_opt);
+
+/**
+ * Discover incoming unclaimed private NFT credits waiting in the publication mailbox.
+ */
+char *e_wallet_list_pending_nft_credits(struct FfiSdkEngine *engine);
+
+/**
+ * Claim all pending private NFT credits via `receive_pending_message`.
+ */
+char *e_wallet_claim_pending_nft_credits(struct FfiSdkEngine *engine);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif  // __cplusplus
