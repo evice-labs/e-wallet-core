@@ -6,6 +6,7 @@
 #include "wallet_helpers.h"
 #include "wallet_identity.h"
 #include "wallet_names.h"
+#include "wallet_nft.h"
 #include "wallet_sessions.h"
 #include "wallet_transfers.h"
 #include <iostream>
@@ -170,10 +171,11 @@ std::string EWalletCoreImpl::getTransactionStatus(const std::string &txHash) {
 
 std::string EWalletCoreImpl::cancelRequest(const std::string &requestId) {
   wallet_approval::remove_pending_approval(requestId);
+  std::string res = wallet_transfers::cancel_request(m_engine, requestId);
   if (m_engine && !requestId.empty()) {
     wallet_approval::submit_approval_decision(m_engine, requestId, 0);
   }
-  return wallet_transfers::cancel_request(m_engine, requestId);
+  return res;
 }
 
 std::string EWalletCoreImpl::listTokenHoldings(const std::string &sessionId) {
@@ -348,4 +350,54 @@ EWalletCoreImpl::getBridgeDepositStatus(const std::string &txHash,
                                         const std::string &depositOpId) {
   return wallet_transfers::get_bridge_deposit_status(m_engine, txHash,
                                                      depositOpId);
+}
+
+// DOMAIN 10: NATIVE LEZ v0.4 NFTS (DELEGATED TO WALLET_NFT)
+
+std::string EWalletCoreImpl::registerNftProgram(const std::string &programId) {
+  return wallet_nft::register_nft_program(m_engine, programId);
+}
+
+std::string EWalletCoreImpl::listNftPrograms() {
+  return wallet_nft::list_nft_programs(m_engine);
+}
+
+std::string EWalletCoreImpl::listNfts(const std::string &accountId,
+                                      bool includeEmpty) {
+  return wallet_nft::list_nfts(m_engine, accountId, includeEmpty);
+}
+
+std::string EWalletCoreImpl::listNftCollections(const std::string &accountId) {
+  return wallet_nft::list_nft_collections(m_engine, accountId);
+}
+
+std::string EWalletCoreImpl::getNftDetail(const std::string &accountId,
+                                          const std::string &nftProgramId) {
+  return wallet_nft::get_nft_detail(m_engine, accountId, nftProgramId);
+}
+
+std::string EWalletCoreImpl::transferNft(const std::string &sessionId,
+                                         const std::string &fromAccount,
+                                         const std::string &toAccountOrKeys,
+                                         const std::string &nftProgramId,
+                                         const std::string &definitionId) {
+  return wallet_nft::transfer_nft(m_engine, sessionId, fromAccount,
+                                  toAccountOrKeys, nftProgramId, definitionId);
+}
+
+std::string
+EWalletCoreImpl::initializeNftHolding(const std::string &sessionId,
+                                      const std::string &accountId,
+                                      const std::string &definitionId,
+                                      const std::string &nftProgramId) {
+  return wallet_nft::initialize_nft_holding(m_engine, sessionId, accountId,
+                                            definitionId, nftProgramId);
+}
+
+std::string EWalletCoreImpl::listPendingNftCredits() {
+  return wallet_nft::list_pending_nft_credits(m_engine);
+}
+
+std::string EWalletCoreImpl::claimPendingNftCredits() {
+  return wallet_nft::claim_pending_nft_credits(m_engine);
 }
