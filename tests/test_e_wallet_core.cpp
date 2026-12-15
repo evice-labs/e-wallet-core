@@ -709,6 +709,48 @@ void test_identity_contracts_and_names() {
     assert(json::parse(badNftTx)["ok"] == false);
     std::cout << "  ✓ NFT enumeration & ownership validation verified\n";
 
+    // --- Sub-test H: Logos Storage & NFT Media Privacy ---
+    auto polJson = json::parse(wallet.getMediaPrivacyPolicy());
+    assert(polJson["ok"] == true);
+    assert(polJson["centralized_media_fetch_enabled"] == true);
+    assert(polJson["allow_centralized_media_for_private_accounts"] == false);
+    assert(polJson["max_metadata_bytes"] == 1048576);
+    assert(polJson["max_media_bytes"] == 16777216);
+
+    // Private accounts hard-block centralized HTTP/HTTPS URLs by default
+    auto blockedPriv = json::parse(
+        wallet.resolveNftMetadata("https://cdn.example.invalid/meta.json", "simple", true));
+    assert(blockedPriv["ok"] == true);
+    assert(blockedPriv["status"] == "centralized_blocked_private");
+
+    // Disabling centralized fetching blocks public accounts as well
+    auto disabledPol = json::parse(wallet.setMediaPrivacyPolicy(false, false, ""));
+    assert(disabledPol["ok"] == true);
+    assert(disabledPol["centralized_media_fetch_enabled"] == false);
+    auto blockedPub = json::parse(
+        wallet.resolveNftMetadata("https://cdn.example.invalid/meta.json", "simple", false));
+    assert(blockedPub["ok"] == true);
+    assert(blockedPub["status"] == "centralized_disabled");
+
+    // Re-enable centralized public media (private remains blocked) and verify staging ingest
+    assert(json::parse(wallet.setMediaPrivacyPolicy(true, false, ""))["ok"] == true);
+    auto stPathRes = json::parse(
+        wallet.prepareMediaStagingPath("logos://zDzCoreStage12345678", "metadata"));
+    assert(stPathRes["ok"] == true);
+    std::string stagingPath = stPathRes["staging_path"].get<std::string>();
+    {
+        std::ofstream ofs(stagingPath);
+        ofs << R"({"name":"Core Staged NFT","description":"Verified media cache roundtrip"})";
+    }
+    auto ingRes = json::parse(wallet.ingestNftMediaFile(
+        "logos://zDzCoreStage12345678", "metadata", stagingPath, "application/json", "simple", true));
+    assert(ingRes["ok"] == true);
+    assert(ingRes["parsed_metadata"]["name"] == "Core Staged NFT");
+
+    assert(json::parse(wallet.resolveNftMetadata("", "simple", false))["ok"] == false);
+    assert(json::parse(wallet.uploadNftMedia("", "", true))["ok"] == false);
+    std::cout << "  ✓ Logos Storage media privacy policy, blocking & staging ingest verified\n";
+
     std::filesystem::remove_all(testDir);
     std::cout << "  ✓ All Identity, LNS, and Smart Contract tests passed successfully\n";
 }
