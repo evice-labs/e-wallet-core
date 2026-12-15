@@ -38,6 +38,8 @@ e-wallet-core/
 │   ├── wallet_contracts.cpp
 │   ├── wallet_nft.h              # Domain: Native LEZ NFT holdings, collections & transfers
 │   ├── wallet_nft.cpp
+│   ├── wallet_storage.h          # Domain: Logos Storage media pipeline & privacy policy
+│   ├── wallet_storage.cpp
 │   └── wallet_helpers.h          # RAII memory management, JSON helpers & hex utilities
 ├── tests/
 │   └── test_e_wallet_core.cpp    # End-to-end integration test runner
@@ -50,7 +52,7 @@ e-wallet-core/
 
 - **Pure Modern C++20**: Standard library types (`std::string`, `std::vector`, `uint64_t`, `int64_t`, `std::unique_ptr`). No hard dependencies on heavyweight GUI frameworks (Qt plugin bindings and LIDL RPC glue are generated automatically by `logos-module-builder`).
 - **Master Coordinator (`EWalletCoreImpl`)**: Inherits from `LogosModuleContext` (`#include <logos_module_context.h>`), allowing seamless lifecycle integration within Logos Basecamp. Coordinates active engine handles and dispatches incoming RPC calls.
-- **Separation of Concerns**: Each business domain lives in its own translation unit under dedicated namespaces (`wallet_engine`, `wallet_accounts`, `wallet_transfers`, `wallet_sessions`, `wallet_approval`, `wallet_identity`, `wallet_names`, `wallet_contracts`, `wallet_nft`).
+- **Separation of Concerns**: Each business domain lives in its own translation unit under dedicated namespaces (`wallet_engine`, `wallet_accounts`, `wallet_transfers`, `wallet_sessions`, `wallet_approval`, `wallet_identity`, `wallet_names`, `wallet_contracts`, `wallet_nft`, `wallet_storage`).
 - **RAII Memory Safety**: C-ABI string allocations dynamically allocated by Rust FFI (`*mut c_char`) are immediately captured by `wallet_helpers::consume_ffi_string()`, ensuring zero memory leaks and automatic deallocation via `e_wallet_free_string()`.
 - **Defensive Error Handling**: Every public method validates engine handle initialization and argument validity upfront, returning structured JSON error payloads instead of risking null-pointer dereferences or segmentation faults.
 
@@ -198,6 +200,19 @@ Exposes non-fungible token (`nft_core`) collection discovery, transparent metada
 | `listPendingNftCredits` | _(none)_ | Discovers incoming shielded private NFT transfers (`owned_pending_messages`) ready to be claimed. |
 | `claimPendingNftCredits` | `recipientAccount: string` | Claims incoming private NFT credits onto `recipientAccount` via `receive_pending_message`. |
 
+### Domain 11: Logos Storage & NFT Media Privacy (`wallet_storage`)
+
+Exposes privacy-first NFT metadata/media resolution, persistent centralized-fetch policy enforcement, Logos Storage uploads, and isolated `storage_module` staging/ingestion (`1 MiB` JSON metadata cap, `16 MiB` artwork/media cap).
+
+| Method | Parameters | Description |
+| :-- | :-- | :-- |
+| `getMediaPrivacyPolicy` | _(none)_ | Returns persisted `centralized_media_fetch_enabled`, `allow_centralized_media_for_private_accounts` (default `false`), `logos_storage_api_url`, payload limits, and plain-language privacy disclosure. |
+| `setMediaPrivacyPolicy` | `centralizedEnabled: bool, allowForPrivate: bool, logosStorageUrl: string` | Updates and persists centralized media fetching policies and optional Logos Storage REST API endpoint override. |
+| `resolveNftMetadata` | `uri: string, standard: string, isPrivateAccount: bool` | Resolves `logos://`, `cid:`, `https://`, or `http://` metadata and nested artwork under policy; returns `requires_storage_module` with CID + staging path for Basecamp `storage_module` IPC when decentralized media is not yet cached locally. |
+| `uploadNftMedia` | `filePath: string, mimeType: string, advertise: bool` | Uploads local NFT metadata JSON or artwork to Logos Storage enforcing the `16 MiB` limit. |
+| `prepareMediaStagingPath` | `uri: string, mediaKind: string` | Prepares an isolated staging path under `<dataDir>/media_cache/staging` for `storage_module.downloadToUrl`. |
+| `ingestNftMediaFile` | `uri: string, mediaKind: string, stagedFilePath: string, mimeType: string, standard: string, isPrivateAccount: bool` | Validates file size (`<= 1 MiB` metadata / `<= 16 MiB` asset), parses metadata JSON, atomically stores into `<dataDir>/media_cache`, and resolves nested image policy. |
+
 ## 3. Vendored Libraries & Dependency Resolution
 
 Pre-compiled Rust FFI libraries and system packages under `lib/` are structured and resolved as follows:
@@ -242,7 +257,7 @@ The integration test runner executes 5 sequential verification suites:
 2. **Engine Lifecycle & Multi-Account Derivation**: Tests wallet creation, mnemonic restoration, password-gated recovery phrase export (`exportMnemonic`), backup status tracking (`setSeedBackedUp`, `getSdkInfo`), public/private account derivation, keystore & seed vault passphrase rotation (`changePassword`), storage directory inspection, and lock/unlock cycles.
 3. **dApp Provider SDK & Session Security**: Tests connection handshakes, scoped account access grants (`"read"` / `"propose"`), balance query gating, and session revocation.
 4. **Asset Transfers, Interactive Approvals & Effect Simulation**: Tests transfer validation (zero amount & self-transfer rejection), approval prompt callback interception, plain-language simulation decoding, and deferred approval submission.
-5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, and NFT program registration, collection/asset enumeration, and unowned transfer rejection.
+5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, NFT program registration, collection/asset enumeration, unowned transfer rejection, and Logos Storage media privacy policy enforcement, blocking, and staging ingest round-trips.
 
 ## 5. CI/CD Workflows
 
