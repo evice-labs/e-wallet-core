@@ -158,6 +158,25 @@ public:
   std::string listPendingNftCredits();
   std::string claimPendingNftCredits();
 
+  // Domain 11: Logos Storage & NFT Media Privacy (wallet_storage)
+  std::string getMediaPrivacyPolicy();
+  std::string setMediaPrivacyPolicy(bool centralizedEnabled,
+                                    bool allowForPrivate,
+                                    const std::string &logosStorageUrl);
+  std::string resolveNftMetadata(const std::string &uri,
+                                 const std::string &standard,
+                                 bool isPrivateAccount);
+  std::string uploadNftMedia(const std::string &filePath,
+                             const std::string &mimeType, bool advertise);
+  std::string prepareMediaStagingPath(const std::string &uri,
+                                      const std::string &mediaKind);
+  std::string ingestNftMediaFile(const std::string &uri,
+                                 const std::string &mediaKind,
+                                 const std::string &stagedFilePath,
+                                 const std::string &mimeType,
+                                 const std::string &standard,
+                                 bool isPrivateAccount);
+
 protected:
   // In-process host & test hook for C-ABI callback registration (not an RPC
   // wire method)
