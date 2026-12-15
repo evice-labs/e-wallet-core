@@ -46,6 +46,8 @@ logos_module(
         src/wallet_contracts.cpp
         src/wallet_nft.h
         src/wallet_nft.cpp
+        src/wallet_storage.h
+        src/wallet_storage.cpp
         src/wallet_helpers.h
     EXTERNAL_LIBS
         e_wallet_sdk

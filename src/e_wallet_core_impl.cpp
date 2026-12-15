@@ -8,6 +8,7 @@
 #include "wallet_names.h"
 #include "wallet_nft.h"
 #include "wallet_sessions.h"
+#include "wallet_storage.h"
 #include "wallet_transfers.h"
 #include <iostream>
 
@@ -400,4 +401,47 @@ std::string EWalletCoreImpl::listPendingNftCredits() {
 
 std::string EWalletCoreImpl::claimPendingNftCredits() {
   return wallet_nft::claim_pending_nft_credits(m_engine);
+}
+
+// DOMAIN 11: LOGOS STORAGE & NFT MEDIA PRIVACY (DELEGATED TO WALLET_STORAGE)
+
+std::string EWalletCoreImpl::getMediaPrivacyPolicy() {
+  return wallet_storage::get_media_privacy_policy(m_engine);
+}
+
+std::string
+EWalletCoreImpl::setMediaPrivacyPolicy(bool centralizedEnabled,
+                                       bool allowForPrivate,
+                                       const std::string &logosStorageUrl) {
+  return wallet_storage::set_media_privacy_policy(
+      m_engine, centralizedEnabled, allowForPrivate, logosStorageUrl);
+}
+
+std::string EWalletCoreImpl::resolveNftMetadata(const std::string &uri,
+                                                const std::string &standard,
+                                                bool isPrivateAccount) {
+  return wallet_storage::resolve_nft_metadata(m_engine, uri, standard,
+                                              isPrivateAccount);
+}
+
+std::string EWalletCoreImpl::uploadNftMedia(const std::string &filePath,
+                                            const std::string &mimeType,
+                                            bool advertise) {
+  return wallet_storage::upload_nft_media(m_engine, filePath, mimeType,
+                                          advertise);
+}
+
+std::string
+EWalletCoreImpl::prepareMediaStagingPath(const std::string &uri,
+                                         const std::string &mediaKind) {
+  return wallet_storage::prepare_media_staging_path(m_engine, uri, mediaKind);
+}
+
+std::string EWalletCoreImpl::ingestNftMediaFile(
+    const std::string &uri, const std::string &mediaKind,
+    const std::string &stagedFilePath, const std::string &mimeType,
+    const std::string &standard, bool isPrivateAccount) {
+  return wallet_storage::ingest_nft_media_file(
+      m_engine, uri, mediaKind, stagedFilePath, mimeType, standard,
+      isPrivateAccount);
 }
