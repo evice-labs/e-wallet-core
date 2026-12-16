@@ -157,6 +157,16 @@ public:
                                    const std::string &nftProgramId);
   std::string listPendingNftCredits();
   std::string claimPendingNftCredits();
+  std::string getNftMembershipPublicKey(const std::string &collectionId,
+                                        const std::string &nftProgramId);
+  std::string generateNftMembershipProof(const std::string &collectionId,
+                                         const std::string &context,
+                                         uint64_t validityBlocks,
+                                         const std::string &optionsJson);
+  std::string verifyNftMembershipProof(const std::string &proofPayload,
+                                       const std::string &expectedCollectionId,
+                                       const std::string &expectedContext,
+                                       const std::string &optionsJson);
 
   // Domain 11: Logos Storage & NFT Media Privacy (wallet_storage)
   std::string getMediaPrivacyPolicy();

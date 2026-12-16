@@ -67,4 +67,30 @@ std::string list_pending_nft_credits(FfiSdkEngine *engine);
  */
 std::string claim_pending_nft_credits(FfiSdkEngine *engine);
 
+/**
+ * @brief Derives the wallet's blinded public collection membership key (`P = x * G`)
+ * and monotonic proof epoch.
+ */
+std::string get_nft_membership_public_key(FfiSdkEngine *engine,
+                                          const std::string &collection_id,
+                                          const std::string &nft_program_id);
+
+/**
+ * @brief Generates a zero-knowledge private NFT collection membership proof (`GK-MultiTag`).
+ */
+std::string generate_nft_membership_proof(FfiSdkEngine *engine,
+                                          const std::string &collection_id,
+                                          const std::string &context,
+                                          uint64_t validity_blocks,
+                                          const std::string &options_json);
+
+/**
+ * @brief Verifies a collection membership proof deterministically off-chain or against a gate.
+ */
+std::string verify_nft_membership_proof(FfiSdkEngine *engine,
+                                        const std::string &proof_payload,
+                                        const std::string &expected_collection_id,
+                                        const std::string &expected_context,
+                                        const std::string &options_json);
+
 } // namespace wallet_nft
