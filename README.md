@@ -199,6 +199,9 @@ Exposes non-fungible token (`nft_core`) collection discovery, transparent metada
 | `initializeNftHolding` | `accountId: string, nftProgramId: string, definitionId: string` | Initializes the prerequisite `nft_core` holding slot on an account prior to receiving NFTs. |
 | `listPendingNftCredits` | _(none)_ | Discovers incoming shielded private NFT transfers (`owned_pending_messages`) ready to be claimed. |
 | `claimPendingNftCredits` | `recipientAccount: string` | Claims incoming private NFT credits onto `recipientAccount` via `receive_pending_message`. |
+| `getNftMembershipPublicKey` | `collectionId: string, nftProgramId: string` | Derives the blinded Ristretto collection membership key (`P = x * G`) and monotonic proof epoch without exposing owner or holding addresses. |
+| `generateNftMembershipProof` | `collectionId: string, context: string, validityBlocks: uint64, optionsJson: string` | Generates a zero-trusted-setup `GK-MultiTag` collection membership proof and advances monotonic epoch revocation state. |
+| `verifyNftMembershipProof` | `proofPayload: string, expectedCollectionId: string, expectedContext: string, optionsJson: string` | Deterministically verifies a membership proof off-chain or against an anchored on-chain gate snapshot with `verify_offchain` parity. |
 
 ### Domain 11: Logos Storage & NFT Media Privacy (`wallet_storage`)
 
@@ -257,7 +260,7 @@ The integration test runner executes 5 sequential verification suites:
 2. **Engine Lifecycle & Multi-Account Derivation**: Tests wallet creation, mnemonic restoration, password-gated recovery phrase export (`exportMnemonic`), backup status tracking (`setSeedBackedUp`, `getSdkInfo`), public/private account derivation, keystore & seed vault passphrase rotation (`changePassword`), storage directory inspection, and lock/unlock cycles.
 3. **dApp Provider SDK & Session Security**: Tests connection handshakes, scoped account access grants (`"read"` / `"propose"`), balance query gating, and session revocation.
 4. **Asset Transfers, Interactive Approvals & Effect Simulation**: Tests transfer validation (zero amount & self-transfer rejection), approval prompt callback interception, plain-language simulation decoding, and deferred approval submission.
-5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, NFT program registration, collection/asset enumeration, unowned transfer rejection, and Logos Storage media privacy policy enforcement, blocking, and staging ingest round-trips.
+5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, NFT program registration, collection/asset enumeration, unowned transfer rejection, Logos Storage media privacy policy enforcement, blocking, staging ingest round-trips, and private NFT membership proof IPC validation & deterministic rejection codes.
 
 ## 5. CI/CD Workflows
 
