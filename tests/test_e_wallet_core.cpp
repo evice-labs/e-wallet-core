@@ -360,7 +360,7 @@ void test_dapp_provider_sessions() {
     std::filesystem::create_directories(testDir);
     write_mock_wallet_config(testDir);
 
-    EWalletCoreImpl wallet;
+    TestableWalletCore wallet;
     assert(json::parse(wallet.initEngine(testDir, "testpass123"))["ok"] == true);
     assert(json::parse(wallet.createWallet("testpass123"))["ok"] == true);
 
@@ -526,7 +526,7 @@ void test_identity_contracts_and_names() {
     std::filesystem::create_directories(testDir);
     write_mock_wallet_config(testDir);
 
-    EWalletCoreImpl wallet;
+    TestableWalletCore wallet;
     assert(json::parse(wallet.initEngine(testDir, "testpass123"))["ok"] == true);
     assert(json::parse(wallet.createWallet("testpass123"))["ok"] == true);
 
@@ -703,10 +703,19 @@ void test_identity_contracts_and_names() {
     assert(privAccJson["ok"] == true);
     std::string privNftId = privAccJson["account_id"].get<std::string>();
 
-    // Transferring an unowned NFT must fail cleanly before approval
+    // Transferring an NFT requires explicit 'nft_propose_transfer' (fungible 'propose' is insufficient),
+    // and an unowned NFT must still fail cleanly before approval.
     assert(json::parse(wallet.grantAccountAccess(sessId, privNftId, "propose"))["ok"] == true);
+    std::string deniedFungibleNft = wallet.transferNft(sessId, privNftId, aliceId, "", "");
+    auto deniedJson = json::parse(deniedFungibleNft);
+    assert(deniedJson["ok"] == false);
+    assert(deniedJson["error"].get<std::string>().find("InsufficientGrant") != std::string::npos);
+
+    assert(json::parse(wallet.grantAccountAccess(sessId, privNftId, "nft_propose_transfer"))["ok"] == true);
     std::string badNftTx = wallet.transferNft(sessId, privNftId, aliceId, "", "");
-    assert(json::parse(badNftTx)["ok"] == false);
+    auto badNftJson = json::parse(badNftTx);
+    assert(badNftJson["ok"] == false);
+    assert(badNftJson["error"].get<std::string>().find("InsufficientGrant") == std::string::npos);
     std::cout << "  ✓ NFT enumeration & ownership validation verified\n";
 
     // --- Sub-test H: Logos Storage & NFT Media Privacy ---
@@ -775,6 +784,90 @@ void test_identity_contracts_and_names() {
     assert(malVerify["valid"] == false);
     assert(malVerify["code"] == "MALFORMED_PROOF");
     std::cout << "  ✓ Private NFT membership proof IPC validation & error semantics verified\n";
+
+    // --- Sub-test J: ProofOnly Isolation, Unbundled Approvals & Per-Capability Revocation ---
+    auto proofConn = json::parse(wallet.connectDApp("token_gate_miniapp", 1));
+    assert(proofConn["ok"] == true);
+    std::string proofSid = proofConn["session_id"].get<std::string>();
+
+    // Grant ONLY nft_membership_proof (no account access)
+    auto proofGrant = json::parse(wallet.grantSessionCapability(proofSid, "", "nft_membership_proof"));
+    assert(proofGrant["ok"] == true);
+    assert(proofGrant["grant_kind"] == "nft_membership_proof");
+
+    // Verify listSessions returns legible capability metadata and proof_only = true
+    auto allSess = json::parse(wallet.listSessions());
+    assert(allSess["ok"] == true);
+    bool foundProofSess = false;
+    for (const auto &s : allSess["sessions"]) {
+        if (s.value("session_id", "") == proofSid) {
+            foundProofSess = true;
+            assert(s["proof_only"] == true);
+            assert(s["grants"].empty());
+            assert(s["capabilities"].size() == 1);
+            assert(s["capabilities"][0]["kind"] == "nft_membership_proof");
+            assert(!s["capabilities"][0]["label"].get<std::string>().empty());
+            assert(!s["capabilities"][0]["disclosure"].get<std::string>().empty());
+        }
+    }
+    assert(foundProofSess);
+
+    // ProofOnly session MUST fail account, balance, NFT enumeration, and transfer calls
+    assert(json::parse(wallet.listSessionAccounts(proofSid))["ok"] == false);
+    assert(json::parse(wallet.getBalance(proofSid, aliceId))["ok"] == false);
+    assert(json::parse(wallet.dappListNfts(proofSid, aliceId, false))["ok"] == false);
+    assert(json::parse(wallet.dappListNftCollections(proofSid, privNftId))["ok"] == false);
+    assert(json::parse(wallet.proposeNativeTransfer(proofSid, aliceId, privNftId, "10"))["ok"] == false);
+    assert(json::parse(wallet.transferNft(proofSid, privNftId, aliceId, "", ""))["ok"] == false);
+
+    // ProofOnly CAN submit a proof approval request; capture structured proof prompt & simulate
+    assert(json::parse(wallet.setApprovalCallback(mock_deferred_cb, nullptr))["ok"] == true);
+    g_capturedPrompt.clear();
+    auto dappProofRes = json::parse(wallet.dappRequestMembershipProof(
+        proofSid, aliceId, "core-proof-only-gate", 600, ""));
+    assert(dappProofRes["ok"] == true);
+    std::string proofReqId = dappProofRes["request_id"].get<std::string>();
+
+    for (int i = 0; i < 50 && g_capturedPrompt.empty(); ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    assert(!g_capturedPrompt.empty());
+    auto capPromptJson = json::parse(g_capturedPrompt);
+    assert(capPromptJson["prompt_category"] == "proof_request");
+    assert(capPromptJson["grants_account_access"] == false);
+    assert(capPromptJson["collection_id"] == aliceId);
+    assert(capPromptJson["context"] == "core-proof-only-gate");
+
+    auto simProofJson = json::parse(wallet.simulatePromptEffect(g_capturedPrompt));
+    assert(simProofJson["ok"] == true);
+    assert(simProofJson["prompt_category"] == "proof_request");
+    assert(simProofJson["grants_account_access"] == false);
+
+    // Reject proof request -> status becomes rejected
+    assert(json::parse(wallet.submitApprovalDecision(proofReqId, 0))["ok"] == true);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    assert(json::parse(wallet.getRequestStatus(proofReqId))["status"] == "rejected");
+
+    // Grant NftRead on private account, verify dappListNfts works, then revoke ONLY NftRead
+    assert(json::parse(wallet.grantAccountAccess(proofSid, privNftId, "nft_read"))["ok"] == true);
+    auto dappNftsOk = json::parse(wallet.dappListNfts(proofSid, privNftId, false));
+    assert(dappNftsOk["ok"] == true);
+    assert(dappNftsOk["nfts"].is_array());
+    // Note: listSessionAccounts remains denied because NftRead does NOT grant account/balance Read!
+    assert(json::parse(wallet.listSessionAccounts(proofSid))["ok"] == false);
+
+    auto revNftRead = json::parse(wallet.revokeSessionGrant(proofSid, privNftId, "nft_read"));
+    assert(revNftRead["ok"] == true);
+    assert(revNftRead["revoked"] == true);
+    assert(json::parse(wallet.dappListNfts(proofSid, privNftId, false))["ok"] == false);
+
+    // ProofOnly still active until individually revoked
+    auto revProof = json::parse(wallet.revokeSessionGrant(proofSid, "", "nft_membership_proof"));
+    assert(revProof["ok"] == true);
+    assert(revProof["revoked"] == true);
+    assert(json::parse(wallet.dappRequestMembershipProof(
+        proofSid, aliceId, "core-proof-only-gate", 600, ""))["ok"] == false);
+    std::cout << "  ✓ ProofOnly isolation, unbundled proof prompts & per-capability revocation verified\n";
 
     std::filesystem::remove_all(testDir);
     std::cout << "  ✓ All Identity, LNS, and Smart Contract tests passed successfully\n";
