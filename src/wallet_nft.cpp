@@ -194,4 +194,65 @@ std::string verify_nft_membership_proof(FfiSdkEngine *engine,
   return wallet_helpers::consume_ffi_string(raw);
 }
 
+std::string dapp_list_nfts(FfiSdkEngine *engine, const std::string &session_id,
+                           const std::string &account_id, bool include_empty) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (session_id.empty()) {
+    return wallet_helpers::make_error_json("Session ID cannot be empty");
+  }
+  if (account_id.empty()) {
+    return wallet_helpers::make_error_json("Account ID cannot be empty");
+  }
+
+  char *raw = e_wallet_dapp_list_nfts(engine, session_id.c_str(),
+                                      account_id.c_str(), include_empty);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
+std::string dapp_list_nft_collections(FfiSdkEngine *engine,
+                                      const std::string &session_id,
+                                      const std::string &account_id) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (session_id.empty()) {
+    return wallet_helpers::make_error_json("Session ID cannot be empty");
+  }
+  if (account_id.empty()) {
+    return wallet_helpers::make_error_json("Account ID cannot be empty");
+  }
+
+  char *raw = e_wallet_dapp_list_nft_collections(engine, session_id.c_str(),
+                                                 account_id.c_str());
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
+std::string dapp_request_membership_proof(FfiSdkEngine *engine,
+                                          const std::string &session_id,
+                                          const std::string &collection_id,
+                                          const std::string &context,
+                                          uint64_t validity_blocks,
+                                          const std::string &options_json) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (session_id.empty()) {
+    return wallet_helpers::make_error_json("Session ID cannot be empty");
+  }
+  if (collection_id.empty()) {
+    return wallet_helpers::make_error_json("Collection ID cannot be empty");
+  }
+  if (context.empty()) {
+    return wallet_helpers::make_error_json("Gating context cannot be empty");
+  }
+
+  const char *opts_ptr = options_json.empty() ? nullptr : options_json.c_str();
+  char *raw = e_wallet_dapp_request_membership_proof(
+      engine, session_id.c_str(), collection_id.c_str(), context.c_str(),
+      validity_blocks, opts_ptr);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
 } // namespace wallet_nft

@@ -93,4 +93,27 @@ std::string verify_nft_membership_proof(FfiSdkEngine *engine,
                                         const std::string &expected_context,
                                         const std::string &options_json);
 
+/**
+ * @brief Lists NFT holdings owned by `account_id` for a dApp session with `nft_read`.
+ */
+std::string dapp_list_nfts(FfiSdkEngine *engine, const std::string &session_id,
+                           const std::string &account_id, bool include_empty);
+
+/**
+ * @brief Lists NFT collections held by `account_id` for a dApp session with `nft_read`.
+ */
+std::string dapp_list_nft_collections(FfiSdkEngine *engine,
+                                      const std::string &session_id,
+                                      const std::string &account_id);
+
+/**
+ * @brief Requests a private collection membership proof (`ProofOnly`) through a dApp session.
+ */
+std::string dapp_request_membership_proof(FfiSdkEngine *engine,
+                                          const std::string &session_id,
+                                          const std::string &collection_id,
+                                          const std::string &context,
+                                          uint64_t validity_blocks,
+                                          const std::string &options_json);
+
 } // namespace wallet_nft

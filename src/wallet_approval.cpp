@@ -130,10 +130,42 @@ std::string simulate_prompt_effect(const std::string &prompt_json) {
     std::string dapp = getStringField(
         "dapp_identity", getStringField("dapp_name", "External dApp"));
     std::string kind = getStringField("request_kind", "contract_call");
+    std::string promptCategory = getStringField(
+        "prompt_category",
+        kind == "nft_membership_proof"
+            ? "proof_request"
+            : ((kind == "nft_transfer" || kind == "nft_initialize_holding")
+                   ? "nft_transfer"
+                   : "transaction"));
+    std::string programId = getStringField("program_id", "");
+    std::string collectionId = getStringField("collection_id", "");
+    std::string assetId = getStringField("asset_id", "");
+    std::string holdingKind = getStringField("holding_kind", "");
+    std::string transferScope = getStringField(
+        "transfer_scope",
+        (kind == "nft_transfer" || kind == "nft_initialize_holding")
+            ? "single_asset"
+            : "");
+    std::string context = getStringField("context", "");
     std::string summary = getStringField("summary", "No summary provided");
     std::string effects = getStringField("effects", "");
     std::string verStatus = getStringField("verification_status", "Verified");
+    std::string verBadge = getStringField("verification_badge", "");
+    std::string verSource = getStringField("verification_source", "");
+    bool grantsAccountAccess =
+        (parsed.contains("grants_account_access") &&
+         parsed["grants_account_access"].is_boolean())
+            ? parsed["grants_account_access"].get<bool>()
+            : (promptCategory != "proof_request");
 
+    json discloses =
+        (parsed.contains("discloses") && parsed["discloses"].is_array())
+            ? parsed["discloses"]
+            : json::array();
+    json doesNotDisclose = (parsed.contains("does_not_disclose") &&
+                            parsed["does_not_disclose"].is_array())
+                               ? parsed["does_not_disclose"]
+                               : json::array();
     json warnings =
         (parsed.contains("warnings") && parsed["warnings"].is_array())
             ? parsed["warnings"]
@@ -145,28 +177,58 @@ std::string simulate_prompt_effect(const std::string &prompt_json) {
       humanDesc += "requests native asset transfer: " + summary;
     } else if (kind == "token_transfer") {
       humanDesc += "requests fungible token transfer: " + summary;
+    } else if (kind == "nft_membership_proof") {
+      humanDesc += "requests private ownership proof (Proof Only): " + summary;
+    } else if (kind == "nft_transfer") {
+      if (transferScope == "collection_wide") {
+        humanDesc += "requests collection-wide NFT authority: " + summary;
+        warnings.push_back(
+            "Collection-wide authority applies to multiple NFTs in this collection");
+      } else {
+        humanDesc += "requests single-asset NFT transfer: " + summary;
+      }
+    } else if (kind == "nft_initialize_holding") {
+      humanDesc += "requests NFT holding slot initialization: " + summary;
     } else if (kind == "generic_call" || kind == "contract_call") {
       humanDesc += "requests smart contract execution: " + summary;
     } else {
       humanDesc += summary;
     }
 
-    std::string stateDiff = !effects.empty()
-                                ? effects
-                                : "Account state transition pending execution";
-    std::string gasFee = getStringField("gas_fee", "0.001 LEZ (34,000 gas)");
+    std::string stateDiff =
+        !effects.empty()
+            ? effects
+            : (promptCategory == "proof_request"
+                   ? "Generates ZK membership proof without exposing account or asset IDs"
+                   : "Account state transition pending execution");
+    std::string gasFee = getStringField(
+        "gas_fee", promptCategory == "proof_request"
+                       ? "0 (Off-chain ZK proof)"
+                       : "0.001 LEZ (34,000 gas)");
 
     json simDetails = {{"request_id", reqId},
                        {"session_id", sessId},
                        {"dapp_identity", dapp},
                        {"dapp_name", dapp},
                        {"request_kind", kind},
+                       {"prompt_category", promptCategory},
+                       {"program_id", programId},
+                       {"collection_id", collectionId},
+                       {"asset_id", assetId},
+                       {"holding_kind", holdingKind},
+                       {"transfer_scope", transferScope},
+                       {"context", context},
+                       {"discloses", discloses},
+                       {"does_not_disclose", doesNotDisclose},
+                       {"grants_account_access", grantsAccountAccess},
                        {"summary", summary},
                        {"effect", humanDesc},
                        {"effects", effects},
                        {"gas_fee", gasFee},
                        {"state_diff", stateDiff},
                        {"verification_status", verStatus},
+                       {"verification_badge", verBadge},
+                       {"verification_source", verSource},
                        {"warnings", warnings},
                        {"human_description", humanDesc}};
 
@@ -176,12 +238,24 @@ std::string simulate_prompt_effect(const std::string &prompt_json) {
                       {"dapp_identity", dapp},
                       {"dapp_name", dapp},
                       {"request_kind", kind},
+                      {"prompt_category", promptCategory},
+                      {"program_id", programId},
+                      {"collection_id", collectionId},
+                      {"asset_id", assetId},
+                      {"holding_kind", holdingKind},
+                      {"transfer_scope", transferScope},
+                      {"context", context},
+                      {"discloses", discloses},
+                      {"does_not_disclose", doesNotDisclose},
+                      {"grants_account_access", grantsAccountAccess},
                       {"summary", summary},
                       {"effect", humanDesc},
                       {"effects", effects},
                       {"gas_fee", gasFee},
                       {"state_diff", stateDiff},
                       {"verification_status", verStatus},
+                      {"verification_badge", verBadge},
+                      {"verification_source", verSource},
                       {"warnings", warnings},
                       {"human_description", humanDesc},
                       {"simulation", simDetails}};
