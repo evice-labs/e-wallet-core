@@ -220,6 +220,22 @@ std::string EWalletCoreImpl::grantAccountAccess(const std::string &sessionId,
                                         grantKind);
 }
 
+std::string
+EWalletCoreImpl::grantSessionCapability(const std::string &sessionId,
+                                        const std::string &accountId,
+                                        const std::string &grantKind) {
+  return wallet_sessions::grant_session_capability(m_engine, sessionId,
+                                                   accountId, grantKind);
+}
+
+std::string
+EWalletCoreImpl::revokeSessionGrant(const std::string &sessionId,
+                                    const std::string &accountId,
+                                    const std::string &grantKind) {
+  return wallet_sessions::revoke_session_grant(m_engine, sessionId, accountId,
+                                               grantKind);
+}
+
 std::string EWalletCoreImpl::listSessions() {
   return wallet_sessions::list_sessions(m_engine);
 }
@@ -423,6 +439,27 @@ std::string EWalletCoreImpl::verifyNftMembershipProof(
   return wallet_nft::verify_nft_membership_proof(
       m_engine, proofPayload, expectedCollectionId, expectedContext,
       optionsJson);
+}
+
+std::string EWalletCoreImpl::dappListNfts(const std::string &sessionId,
+                                          const std::string &accountId,
+                                          bool includeEmpty) {
+  return wallet_nft::dapp_list_nfts(m_engine, sessionId, accountId,
+                                    includeEmpty);
+}
+
+std::string
+EWalletCoreImpl::dappListNftCollections(const std::string &sessionId,
+                                        const std::string &accountId) {
+  return wallet_nft::dapp_list_nft_collections(m_engine, sessionId, accountId);
+}
+
+std::string EWalletCoreImpl::dappRequestMembershipProof(
+    const std::string &sessionId, const std::string &collectionId,
+    const std::string &context, uint64_t validityBlocks,
+    const std::string &optionsJson) {
+  return wallet_nft::dapp_request_membership_proof(
+      m_engine, sessionId, collectionId, context, validityBlocks, optionsJson);
 }
 
 // DOMAIN 11: LOGOS STORAGE & NFT MEDIA PRIVACY (DELEGATED TO WALLET_STORAGE)

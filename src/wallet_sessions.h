@@ -48,17 +48,36 @@ std::string request_accounts(FfiSdkEngine *engine,
 std::string list_accounts(FfiSdkEngine *engine, const std::string &session_id);
 
 /**
- * @brief Grants account permission ('read' or 'propose') to a specific session.
+ * @brief Grants account permission ('read', 'propose', 'nft_read', or 'nft_propose_transfer')
+ * to a specific session.
  *
  * @param engine Pointer to the active SdkEngine instance.
  * @param session_id Session ID receiving the grant.
  * @param account_id Account ID being granted.
- * @param grant_kind Grant type: "read" or "propose".
+ * @param grant_kind Grant type: "read", "propose", "nft_read", or "nft_propose_transfer".
  * @return JSON indicating grant status.
  */
 std::string grant_account(FfiSdkEngine *engine, const std::string &session_id,
                           const std::string &account_id,
                           const std::string &grant_kind);
+
+/**
+ * @brief Grants any session-scoped or account-scoped capability to a session.
+ * Pass empty `account_id` for session-scoped grants (`nft_membership_proof`,
+ * `identity_read`, `identity_propose`).
+ */
+std::string grant_session_capability(FfiSdkEngine *engine,
+                                     const std::string &session_id,
+                                     const std::string &account_id,
+                                     const std::string &grant_kind);
+
+/**
+ * @brief Revokes an individual capability grant from a session without affecting other grants.
+ */
+std::string revoke_session_grant(FfiSdkEngine *engine,
+                                 const std::string &session_id,
+                                 const std::string &account_id,
+                                 const std::string &grant_kind);
 
 /**
  * @brief Lists all active dApp sessions across the wallet engine.

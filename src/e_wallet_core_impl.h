@@ -84,6 +84,12 @@ public:
   std::string grantAccountAccess(const std::string &sessionId,
                                  const std::string &accountId,
                                  const std::string &grantKind);
+  std::string grantSessionCapability(const std::string &sessionId,
+                                     const std::string &accountId,
+                                     const std::string &grantKind);
+  std::string revokeSessionGrant(const std::string &sessionId,
+                                 const std::string &accountId,
+                                 const std::string &grantKind);
   std::string listSessions();
   std::string revokeSession(const std::string &sessionId);
 
@@ -167,6 +173,15 @@ public:
                                        const std::string &expectedCollectionId,
                                        const std::string &expectedContext,
                                        const std::string &optionsJson);
+  std::string dappListNfts(const std::string &sessionId,
+                           const std::string &accountId, bool includeEmpty);
+  std::string dappListNftCollections(const std::string &sessionId,
+                                     const std::string &accountId);
+  std::string dappRequestMembershipProof(const std::string &sessionId,
+                                         const std::string &collectionId,
+                                         const std::string &context,
+                                         uint64_t validityBlocks,
+                                         const std::string &optionsJson);
 
   // Domain 11: Logos Storage & NFT Media Privacy (wallet_storage)
   std::string getMediaPrivacyPolicy();

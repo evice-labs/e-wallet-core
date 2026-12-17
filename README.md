@@ -125,10 +125,12 @@ Provides standard handshake protocols and granular, scoped access controls for e
 | `connectDApp`         | `callerIdentity: string, apiVersion: uint64`              | Negotiates protocol handshake and returns an isolated `session_id`.              |
 | `disconnectDApp`      | `sessionId: string`                                       | Gracefully closes an active session.                                             |
 | `requestAccounts`     | `sessionId: string`                                       | Triggers account discovery workflow for the connected session.                   |
-| `grantAccountAccess`  | `sessionId: string, accountId: string, grantKind: string` | Grants scoped permissions (`"read"` for balances, `"propose"` for transactions). |
-| `listSessionAccounts` | `sessionId: string`                                       | Lists accounts accessible to the requesting session.                             |
-| `listSessions`        | _(none)_                                                  | Returns all currently active sessions and their metadata.                        |
-| `revokeSession`       | `sessionId: string`                                       | Forcefully revokes session authorizations.                                       |
+| `grantAccountAccess`    | `sessionId: string, accountId: string, grantKind: string` | Grants scoped permissions (`"read"`, `"propose"`, `"nft_read"`, `"nft_propose_transfer"`). |
+| `grantSessionCapability` | `sessionId: string, grantKind: string`                   | Grants a standalone session-scoped capability without account access (`"nft_membership_proof"`). |
+| `revokeSessionGrant`    | `sessionId: string, grantKind: string, accountId: string` | Selectively revokes an individual capability or account grant from an active session. |
+| `listSessionAccounts`   | `sessionId: string`                                       | Lists accounts accessible to the requesting session.                             |
+| `listSessions`          | _(none)_                                                  | Returns all currently active sessions with legible `capabilities`, `proof_only` flag, and granted accounts. |
+| `revokeSession`         | `sessionId: string`                                       | Forcefully revokes session authorizations.                                       |
 
 ### Domain 5: Interactive Approvals & Plain-Language Effect Simulation (`wallet_approval`)
 
@@ -138,7 +140,7 @@ Implements human-in-the-loop security, providing thread-safe deferred approval q
 | :----------------------------------------------- | :----------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `listPendingApprovals`                           | _(none)_                                         | Returns `{ "ok": true, "prompts": [...] }` containing all active deferred dApp approval prompts captured by the engine's default approval callback queue.                |
 | `submitApprovalDecision`                         | `requestId: string, decision: int64`             | Resolves deferred modal approval (`1` for Approve, `0` for Reject) and removes the resolved request from the in-memory pending approvals queue.                          |
-| `simulatePromptEffect`                           | `promptJson: string`                             | Synthesizes plain-language summary of intent, caller identity (`dapp_name` / `dapp_identity`), state diff (`effects`), gas fee, verification status, and warnings.       |
+| `simulatePromptEffect`                           | `promptJson: string`                             | Synthesizes plain-language summary of intent, caller identity (`dapp_name` / `dapp_identity`), state diff (`effects`), structured proof/NFT disclosure (`discloses`, `does_not_disclose`, `grants_account_access`), gas fee, registry verification taxonomy (`verification_badge`, `verification_source`), and warnings. |
 | `setApprovalCallback` _(protected / in-process)_ | `callback: FfiApprovalCallback, userData: void*` | In-process C-ABI hook for host UI callback registration (`1` = Approve, `0` = Reject, `-1` = Deferred Prompt). Registered automatically on `initEngine` via `default_approval_callback`. |
 
 ### Domain 6: Identity Accountability & Accountable Pseudonymity (`wallet_identity`)
@@ -202,6 +204,9 @@ Exposes non-fungible token (`nft_core`) collection discovery, transparent metada
 | `getNftMembershipPublicKey` | `collectionId: string, nftProgramId: string` | Derives the blinded Ristretto collection membership key (`P = x * G`) and monotonic proof epoch without exposing owner or holding addresses. |
 | `generateNftMembershipProof` | `collectionId: string, context: string, validityBlocks: uint64, optionsJson: string` | Generates a zero-trusted-setup `GK-MultiTag` collection membership proof and advances monotonic epoch revocation state. |
 | `verifyNftMembershipProof` | `proofPayload: string, expectedCollectionId: string, expectedContext: string, optionsJson: string` | Deterministically verifies a membership proof off-chain or against an anchored on-chain gate snapshot with `verify_offchain` parity. |
+| `dappListNfts` | `sessionId: string` | Enumerates held NFTs accessible to a dApp session holding `GrantKind::NftRead`. |
+| `dappListNftCollections` | `sessionId: string` | Groups held NFTs by collection accessible to a dApp session holding `GrantKind::NftRead`. |
+| `dappRequestMembershipProof` | `sessionId: string, collectionId: string, context: string, validityBlocks: uint64, optionsJson: string` | Queues an unbundled approval-gated collection membership proof request for sessions holding `GrantKind::NftMembershipProof` (`ProofOnly`). |
 
 ### Domain 11: Logos Storage & NFT Media Privacy (`wallet_storage`)
 
@@ -258,9 +263,9 @@ The integration test runner executes 5 sequential verification suites:
 
 1. **Uninitialized Engine Guards**: Asserts that all public methods fail safely with descriptive JSON errors when called prior to `initEngine()`.
 2. **Engine Lifecycle & Multi-Account Derivation**: Tests wallet creation, mnemonic restoration, password-gated recovery phrase export (`exportMnemonic`), backup status tracking (`setSeedBackedUp`, `getSdkInfo`), public/private account derivation, keystore & seed vault passphrase rotation (`changePassword`), storage directory inspection, and lock/unlock cycles.
-3. **dApp Provider SDK & Session Security**: Tests connection handshakes, scoped account access grants (`"read"` / `"propose"`), balance query gating, and session revocation.
+3. **dApp Provider SDK & Session Security**: Tests connection handshakes, scoped account access grants (`"read"` / `"propose"` / `"nft_read"` / `"nft_propose_transfer"`), standalone `ProofOnly` session capability isolation (`"nft_membership_proof"`), balance/account access blocking, individual grant revocation (`revokeSessionGrant`), and full session revocation.
 4. **Asset Transfers, Interactive Approvals & Effect Simulation**: Tests transfer validation (zero amount & self-transfer rejection), approval prompt callback interception, plain-language simulation decoding, and deferred approval submission.
-5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, NFT program registration, collection/asset enumeration, unowned transfer rejection, Logos Storage media privacy policy enforcement, blocking, staging ingest round-trips, and private NFT membership proof IPC validation & deterministic rejection codes.
+5. **Identity Accountability, LNS Domain Resolution, Smart Contracts & NFT Wallet**: Tests identity permission access gating, 32-byte public commitment extraction, scoped nullifier determinism and cross-scope unlinkability, ZK attestation signing, Two-Tier Shamir Secret Sharing registration, LNS name format validation & resolution dispatch, generic smart contract transaction queuing, status tracking, cancellation, NFT program registration, collection/asset enumeration, unowned transfer rejection, Logos Storage media privacy policy enforcement, blocking, staging ingest round-trips, `dappRequestMembershipProof` approval/rejection flows, and private NFT membership proof IPC validation & deterministic rejection codes.
 
 ## 5. CI/CD Workflows
 
