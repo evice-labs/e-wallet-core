@@ -129,4 +129,69 @@ std::string claim_pending_nft_credits(FfiSdkEngine *engine) {
   return wallet_helpers::consume_ffi_string(raw);
 }
 
+std::string get_nft_membership_public_key(FfiSdkEngine *engine,
+                                          const std::string &collection_id,
+                                          const std::string &nft_program_id) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (collection_id.empty()) {
+    return wallet_helpers::make_error_json("Collection ID cannot be empty");
+  }
+
+  const char *prog_ptr =
+      nft_program_id.empty() ? nullptr : nft_program_id.c_str();
+  char *raw = e_wallet_get_nft_membership_public_key(
+      engine, collection_id.c_str(), prog_ptr);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
+std::string generate_nft_membership_proof(FfiSdkEngine *engine,
+                                          const std::string &collection_id,
+                                          const std::string &context,
+                                          uint64_t validity_blocks,
+                                          const std::string &options_json) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (collection_id.empty()) {
+    return wallet_helpers::make_error_json("Collection ID cannot be empty");
+  }
+  if (context.empty()) {
+    return wallet_helpers::make_error_json("Gating context cannot be empty");
+  }
+
+  const char *opts_ptr = options_json.empty() ? nullptr : options_json.c_str();
+  char *raw = e_wallet_generate_nft_membership_proof(
+      engine, collection_id.c_str(), context.c_str(), validity_blocks,
+      opts_ptr);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
+std::string verify_nft_membership_proof(FfiSdkEngine *engine,
+                                        const std::string &proof_payload,
+                                        const std::string &expected_collection_id,
+                                        const std::string &expected_context,
+                                        const std::string &options_json) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (proof_payload.empty()) {
+    return wallet_helpers::make_error_json("Proof payload cannot be empty");
+  }
+  if (expected_collection_id.empty()) {
+    return wallet_helpers::make_error_json(
+        "Expected collection ID cannot be empty");
+  }
+  if (expected_context.empty()) {
+    return wallet_helpers::make_error_json("Expected context cannot be empty");
+  }
+
+  const char *opts_ptr = options_json.empty() ? nullptr : options_json.c_str();
+  char *raw = e_wallet_verify_nft_membership_proof(
+      engine, proof_payload.c_str(), expected_collection_id.c_str(),
+      expected_context.c_str(), opts_ptr);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
 } // namespace wallet_nft

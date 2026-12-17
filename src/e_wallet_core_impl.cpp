@@ -403,6 +403,28 @@ std::string EWalletCoreImpl::claimPendingNftCredits() {
   return wallet_nft::claim_pending_nft_credits(m_engine);
 }
 
+std::string
+EWalletCoreImpl::getNftMembershipPublicKey(const std::string &collectionId,
+                                           const std::string &nftProgramId) {
+  return wallet_nft::get_nft_membership_public_key(m_engine, collectionId,
+                                                   nftProgramId);
+}
+
+std::string EWalletCoreImpl::generateNftMembershipProof(
+    const std::string &collectionId, const std::string &context,
+    uint64_t validityBlocks, const std::string &optionsJson) {
+  return wallet_nft::generate_nft_membership_proof(
+      m_engine, collectionId, context, validityBlocks, optionsJson);
+}
+
+std::string EWalletCoreImpl::verifyNftMembershipProof(
+    const std::string &proofPayload, const std::string &expectedCollectionId,
+    const std::string &expectedContext, const std::string &optionsJson) {
+  return wallet_nft::verify_nft_membership_proof(
+      m_engine, proofPayload, expectedCollectionId, expectedContext,
+      optionsJson);
+}
+
 // DOMAIN 11: LOGOS STORAGE & NFT MEDIA PRIVACY (DELEGATED TO WALLET_STORAGE)
 
 std::string EWalletCoreImpl::getMediaPrivacyPolicy() {

@@ -751,6 +751,31 @@ void test_identity_contracts_and_names() {
     assert(json::parse(wallet.uploadNftMedia("", "", true))["ok"] == false);
     std::cout << "  ✓ Logos Storage media privacy policy, blocking & staging ingest verified\n";
 
+    // --- Sub-test I: Private NFT Membership Proof IPC & Validation ---
+    assert(json::parse(wallet.getNftMembershipPublicKey("", ""))["ok"] == false);
+    assert(json::parse(wallet.generateNftMembershipProof("", "ctx", 1200, ""))["ok"] == false);
+    assert(json::parse(wallet.generateNftMembershipProof(aliceId, "", 1200, ""))["ok"] == false);
+    assert(json::parse(wallet.verifyNftMembershipProof("", aliceId, "ctx", ""))["ok"] == false);
+    assert(json::parse(wallet.verifyNftMembershipProof("payload", "", "ctx", ""))["ok"] == false);
+    assert(json::parse(wallet.verifyNftMembershipProof("payload", aliceId, "", ""))["ok"] == false);
+
+    // Non-member collection must deterministically fail with NOT_A_MEMBER
+    auto mkNonMember = json::parse(wallet.getNftMembershipPublicKey(aliceId, ""));
+    assert(mkNonMember["ok"] == false);
+    assert(mkNonMember["code"] == "NOT_A_MEMBER");
+
+    auto genNonMember = json::parse(wallet.generateNftMembershipProof(aliceId, "core-gate", 1200, ""));
+    assert(genNonMember["ok"] == false);
+    assert(genNonMember["code"] == "NOT_A_MEMBER");
+
+    // Malformed proof verification returns deterministic MALFORMED_PROOF verdict
+    auto malVerify = json::parse(wallet.verifyNftMembershipProof(
+        "corrupt-proof-payload", aliceId, "core-gate", R"({"current_block": 100})"));
+    assert(malVerify["ok"] == true);
+    assert(malVerify["valid"] == false);
+    assert(malVerify["code"] == "MALFORMED_PROOF");
+    std::cout << "  ✓ Private NFT membership proof IPC validation & error semantics verified\n";
+
     std::filesystem::remove_all(testDir);
     std::cout << "  ✓ All Identity, LNS, and Smart Contract tests passed successfully\n";
 }
