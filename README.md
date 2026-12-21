@@ -199,7 +199,7 @@ Exposes non-fungible token (`nft_core`) collection discovery, transparent metada
 | `getNftDetail` | `nftProgramId: string, definitionId: string, accountId: string` | Fetches full decoded state and metadata for a specific NFT holding. |
 | `transferNft` | `fromAccount: string, toAccountOrName: string, nftProgramId: string, definitionId: string` | Proposes an NFT transfer via `propose_nft_transfer` (supporting Base58, `Public/`, `Private/`, `npk:vpk`, and `.lez`). |
 | `initializeNftHolding` | `accountId: string, nftProgramId: string, definitionId: string` | Initializes the prerequisite `nft_core` holding slot on an account prior to receiving NFTs. |
-| `listPendingNftCredits` | _(none)_ | Discovers incoming shielded private NFT transfers (`owned_pending_messages`) ready to be claimed. |
+| `listPendingNftCredits` | _(none)_ | Discovers incoming shielded private NFT transfers (`owned_pending_messages`) ready to be claimed; returns empty without triggering upstream block sync when no private accounts exist. |
 | `claimPendingNftCredits` | `recipientAccount: string` | Claims incoming private NFT credits onto `recipientAccount` via `receive_pending_message`. |
 | `getNftMembershipPublicKey` | `collectionId: string, nftProgramId: string` | Derives the blinded Ristretto collection membership key (`P = x * G`) and monotonic proof epoch without exposing owner or holding addresses. |
 | `generateNftMembershipProof` | `collectionId: string, context: string, validityBlocks: uint64, optionsJson: string` | Generates a zero-trusted-setup `GK-MultiTag` collection membership proof and advances monotonic epoch revocation state. |
