@@ -116,4 +116,24 @@ std::string dapp_request_membership_proof(FfiSdkEngine *engine,
                                           uint64_t validity_blocks,
                                           const std::string &options_json);
 
+/**
+ * @brief Inspects an initialized on-chain NFT gate actor state without
+ * requiring account access.
+ */
+std::string get_nft_gate_state(FfiSdkEngine *engine,
+                               const std::string &gate_account_id,
+                               const std::string &gate_program_id);
+
+/**
+ * @brief Submits a verified private membership proof to an on-chain NFT gate
+ * program (`ProofOnly`).
+ */
+std::string dapp_submit_nft_gate_proof(FfiSdkEngine *engine,
+                                       const std::string &session_id,
+                                       const std::string &gate_account_id,
+                                       const std::string &gate_program_id,
+                                       const std::string &expected_context,
+                                       const std::string &submission_id,
+                                       const std::string &proof_payload);
+
 } // namespace wallet_nft

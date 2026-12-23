@@ -869,6 +869,49 @@ void test_identity_contracts_and_names() {
         proofSid, aliceId, "core-proof-only-gate", 600, ""))["ok"] == false);
     std::cout << "  ✓ ProofOnly isolation, unbundled proof prompts & per-capability revocation verified\n";
 
+    // --- Sub-test K: On-Chain NFT Gate State & ProofOnly Gate Submission ---
+    assert(json::parse(wallet.getNftGateState("", ""))["ok"] == false);
+    assert(json::parse(wallet.getNftGateState("invalid-account-id", ""))["ok"] == false);
+    assert(json::parse(wallet.dappSubmitNftGateProof(
+        "", aliceId, aliceId, "gate-ctx", "sub-id", "payload"))["ok"] == false);
+    assert(json::parse(wallet.dappSubmitNftGateProof(
+        proofSid, "", aliceId, "gate-ctx", "sub-id", "payload"))["ok"] == false);
+    assert(json::parse(wallet.dappSubmitNftGateProof(
+        proofSid, aliceId, aliceId, "", "sub-id", "payload"))["ok"] == false);
+    assert(json::parse(wallet.dappSubmitNftGateProof(
+        proofSid, aliceId, aliceId, "gate-ctx", "", "payload"))["ok"] == false);
+    assert(json::parse(wallet.dappSubmitNftGateProof(
+        proofSid, aliceId, aliceId, "gate-ctx", "sub-id", ""))["ok"] == false);
+
+    // Without nft_membership_proof grant, gate submission must fail with InsufficientGrant
+    auto gateDenied = json::parse(wallet.dappSubmitNftGateProof(
+        proofSid, aliceId, aliceId, "gate-ctx", "c8e4d91a-7b32-4f68-9e14-2a5d8c3f7b01", "malformed"));
+    assert(gateDenied["ok"] == false);
+    assert(gateDenied["error"].get<std::string>().find("required grant") != std::string::npos);
+
+    // Re-grant ProofOnly -> passes capability check and fails deterministically with MALFORMED_PROOF
+    assert(json::parse(wallet.grantSessionCapability(proofSid, "", "nft_membership_proof"))["ok"] == true);
+    auto gateMalformed = json::parse(wallet.dappSubmitNftGateProof(
+        proofSid, aliceId, aliceId, "gate-ctx", "c8e4d91a-7b32-4f68-9e14-2a5d8c3f7b01", "malformed"));
+    assert(gateMalformed["ok"] == false);
+    assert(gateMalformed["code"] == "MALFORMED_PROOF");
+
+    // simulatePromptEffect treats nft_gate_action as ProofOnly (no account access granted)
+    json gatePrompt = {
+        {"request_id", "gate_req_1"},
+        {"session_id", proofSid},
+        {"dapp_identity", "e-nft-gate"},
+        {"request_kind", "nft_gate_action"},
+        {"collection_id", aliceId},
+        {"context", "evice-nft-gate:members-lounge:v1"},
+        {"summary", "Verify private proof on-chain"}
+    };
+    auto simGate = json::parse(wallet.simulatePromptEffect(gatePrompt.dump()));
+    assert(simGate["ok"] == true);
+    assert(simGate["prompt_category"] == "nft_gate_action");
+    assert(simGate["grants_account_access"] == false);
+    std::cout << "  ✓ On-chain NFT gate state validation, ProofOnly gate check & prompt simulation verified\n";
+
     std::filesystem::remove_all(testDir);
     std::cout << "  ✓ All Identity, LNS, and Smart Contract tests passed successfully\n";
 }

@@ -462,6 +462,20 @@ std::string EWalletCoreImpl::dappRequestMembershipProof(
       m_engine, sessionId, collectionId, context, validityBlocks, optionsJson);
 }
 
+std::string EWalletCoreImpl::getNftGateState(const std::string &gateAccountId,
+                                             const std::string &gateProgramId) {
+  return wallet_nft::get_nft_gate_state(m_engine, gateAccountId, gateProgramId);
+}
+
+std::string EWalletCoreImpl::dappSubmitNftGateProof(
+    const std::string &sessionId, const std::string &gateAccountId,
+    const std::string &gateProgramId, const std::string &expectedContext,
+    const std::string &submissionId, const std::string &proofPayload) {
+  return wallet_nft::dapp_submit_nft_gate_proof(
+      m_engine, sessionId, gateAccountId, gateProgramId, expectedContext,
+      submissionId, proofPayload);
+}
+
 // DOMAIN 11: LOGOS STORAGE & NFT MEDIA PRIVACY (DELEGATED TO WALLET_STORAGE)
 
 std::string EWalletCoreImpl::getMediaPrivacyPolicy() {

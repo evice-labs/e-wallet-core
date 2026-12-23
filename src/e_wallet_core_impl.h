@@ -182,6 +182,14 @@ public:
                                          const std::string &context,
                                          uint64_t validityBlocks,
                                          const std::string &optionsJson);
+  std::string getNftGateState(const std::string &gateAccountId,
+                              const std::string &gateProgramId);
+  std::string dappSubmitNftGateProof(const std::string &sessionId,
+                                     const std::string &gateAccountId,
+                                     const std::string &gateProgramId,
+                                     const std::string &expectedContext,
+                                     const std::string &submissionId,
+                                     const std::string &proofPayload);
 
   // Domain 11: Logos Storage & NFT Media Privacy (wallet_storage)
   std::string getMediaPrivacyPolicy();
