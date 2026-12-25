@@ -255,4 +255,55 @@ std::string dapp_request_membership_proof(FfiSdkEngine *engine,
   return wallet_helpers::consume_ffi_string(raw);
 }
 
+std::string get_nft_gate_state(FfiSdkEngine *engine,
+                               const std::string &gate_account_id,
+                               const std::string &gate_program_id) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (gate_account_id.empty()) {
+    return wallet_helpers::make_error_json("Gate account ID cannot be empty");
+  }
+
+  const char *prog_ptr =
+      gate_program_id.empty() ? nullptr : gate_program_id.c_str();
+  char *raw = e_wallet_get_nft_gate_state(engine, gate_account_id.c_str(),
+                                          prog_ptr);
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
+std::string dapp_submit_nft_gate_proof(FfiSdkEngine *engine,
+                                       const std::string &session_id,
+                                       const std::string &gate_account_id,
+                                       const std::string &gate_program_id,
+                                       const std::string &expected_context,
+                                       const std::string &submission_id,
+                                       const std::string &proof_payload) {
+  if (!engine) {
+    return wallet_helpers::make_error_json("Wallet engine is not initialized");
+  }
+  if (session_id.empty()) {
+    return wallet_helpers::make_error_json("Session ID cannot be empty");
+  }
+  if (gate_account_id.empty()) {
+    return wallet_helpers::make_error_json("Gate account ID cannot be empty");
+  }
+  if (expected_context.empty()) {
+    return wallet_helpers::make_error_json("Expected context cannot be empty");
+  }
+  if (submission_id.empty()) {
+    return wallet_helpers::make_error_json("Submission ID cannot be empty");
+  }
+  if (proof_payload.empty()) {
+    return wallet_helpers::make_error_json("Proof payload cannot be empty");
+  }
+
+  const char *prog_ptr =
+      gate_program_id.empty() ? nullptr : gate_program_id.c_str();
+  char *raw = e_wallet_dapp_submit_nft_gate_proof(
+      engine, session_id.c_str(), gate_account_id.c_str(), prog_ptr,
+      expected_context.c_str(), submission_id.c_str(), proof_payload.c_str());
+  return wallet_helpers::consume_ffi_string(raw);
+}
+
 } // namespace wallet_nft

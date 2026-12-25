@@ -134,9 +134,12 @@ std::string simulate_prompt_effect(const std::string &prompt_json) {
         "prompt_category",
         kind == "nft_membership_proof"
             ? "proof_request"
-            : ((kind == "nft_transfer" || kind == "nft_initialize_holding")
-                   ? "nft_transfer"
-                   : "transaction"));
+            : (kind == "nft_gate_action"
+                   ? "nft_gate_action"
+                   : ((kind == "nft_transfer" ||
+                       kind == "nft_initialize_holding")
+                          ? "nft_transfer"
+                          : "transaction")));
     std::string programId = getStringField("program_id", "");
     std::string collectionId = getStringField("collection_id", "");
     std::string assetId = getStringField("asset_id", "");
@@ -156,7 +159,8 @@ std::string simulate_prompt_effect(const std::string &prompt_json) {
         (parsed.contains("grants_account_access") &&
          parsed["grants_account_access"].is_boolean())
             ? parsed["grants_account_access"].get<bool>()
-            : (promptCategory != "proof_request");
+            : (promptCategory != "proof_request" &&
+               promptCategory != "nft_gate_action");
 
     json discloses =
         (parsed.contains("discloses") && parsed["discloses"].is_array())
@@ -179,6 +183,10 @@ std::string simulate_prompt_effect(const std::string &prompt_json) {
       humanDesc += "requests fungible token transfer: " + summary;
     } else if (kind == "nft_membership_proof") {
       humanDesc += "requests private ownership proof (Proof Only): " + summary;
+    } else if (kind == "nft_gate_action") {
+      humanDesc +=
+          "requests on-chain private token-gate verification (Proof Only): " +
+          summary;
     } else if (kind == "nft_transfer") {
       if (transferScope == "collection_wide") {
         humanDesc += "requests collection-wide NFT authority: " + summary;
