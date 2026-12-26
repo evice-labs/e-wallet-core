@@ -2,6 +2,20 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.5.0] - 2026-12-25
+
+### Native NFT, Logos Storage Media, ZK Membership Proofs, ProofOnly & On-Chain Gate IPC
+- **Domain 10 — Native NFT Wallet, Membership Proofs & Gate IPC (`src/wallet_nft.{h,cpp}`, `src/e_wallet_core_impl.{h,cpp}` — PR #18, PR #20, PR #21, PR #23):**
+  - Added Public/Private NFT discovery, holding initialization, transfers, collection grouping, ownership proof generation/verification, `dappListNfts`, `dappListNftCollections`, `dappRequestMembershipProof`, `getNftGateState`, and `dappSubmitNftGateProof` (**78** LIDL methods).
+- **Domain 11 — Logos Storage & NFT Media Privacy (`src/wallet_storage.{h,cpp}` — PR #19):**
+  - Added `wallet_storage` domain handler wiring Logos Storage upload/download, media privacy policy enforcement, and local staging ingest IPC methods.
+- **Granular Session Permissions & ProofOnly Approvals (`src/wallet_sessions.{h,cpp}`, `src/wallet_approval.cpp` — PR #21, PR #23):**
+  - Added `grantSessionCapability` and `revokeSessionGrant`, exposed `capabilities` / `proof_only` metadata on `listSessions`, and handled `nft_gate_action` (`grants_account_access = false`) in `simulatePromptEffect`.
+- **Vendored SDK Sync, Tests & Version Bump (`lib/`, `tests/test_e_wallet_core.cpp`, `metadata.json` — PR #18–#23):**
+  - Synced `lib/e_wallet_sdk.h`, Linux `lib/x86_64-linux/libe_wallet_sdk.so` (`v0.5.0`, **78** `e_wallet_*` symbols, `GATE_HEADER_EMBEDDED=YES`), and macOS Apple Silicon `lib/aarch64-darwin/libe_wallet_sdk.dylib` (`v0.5.0`) from `e-wallet-sdk` `CI (macOS)` run `51807028521`.
+  - Added integration coverage for NFT discovery/transfers, media privacy policies, `ProofOnly` isolation, and on-chain gate approval simulation (Sub-tests A–K).
+  - Bumped module version in `metadata.json` to `0.5.0`.
+
 ## [v0.4.4] - 2026-12-10
 
 ### Non-Destructive Engine Initialization & Passphrase Validation
