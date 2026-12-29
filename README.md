@@ -188,7 +188,7 @@ Provides native host-level EmPoWer PoW mining telemetry, daemon orchestration, a
 
 ### Domain 10: Native NFT Wallet & Private Credits (`wallet_nft`)
 
-Exposes non-fungible token (`nft_core`) collection discovery, transparent metadata status reporting, holding slot initialization, public and unlinkable private-to-private transfers, and pending private credit claiming without bypassing Basecamp's approval and sandbox boundaries. See the [SDK NFT Wallet docs](https://github.com/evice-labs/e-wallet-sdk/blob/main/docs/nft-wallet/README.md).
+Exposes non-fungible token (`nft_core`) collection discovery, transparent metadata status reporting, holding slot initialization, public and unlinkable private-to-private transfers, and pending private credit claiming without bypassing Basecamp's approval and sandbox boundaries. See the [SDK NFT Wallet docs](https://github.com/evice-labs/e-wallet-sdk/blob/main/docs/nft/README.md).
 
 | Method | Parameters | Description |
 | :-- | :-- | :-- |
