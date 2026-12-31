@@ -716,6 +716,14 @@ void test_identity_contracts_and_names() {
     auto badNftJson = json::parse(badNftTx);
     assert(badNftJson["ok"] == false);
     assert(badNftJson["error"].get<std::string>().find("InsufficientGrant") == std::string::npos);
+
+    // Mint-collection inspection, copy info & claim IPC argument validation
+    assert(json::parse(wallet.inspectMintCollection(""))["ok"] == false);
+    assert(json::parse(wallet.getMintedCopyInfo("", aliceId, ""))["ok"] == false);
+    assert(json::parse(wallet.getMintedCopyInfo(aliceId, "", ""))["ok"] == false);
+    assert(json::parse(wallet.claimMintedNft("", aliceId, aliceId, "", ""))["ok"] == false);
+    assert(json::parse(wallet.claimMintedNft(sessId, "", aliceId, "", ""))["ok"] == false);
+    assert(json::parse(wallet.claimMintedNft(sessId, aliceId, "", "", ""))["ok"] == false);
     std::cout << "  ✓ NFT enumeration & ownership validation verified\n";
 
     // --- Sub-test H: Logos Storage & NFT Media Privacy ---

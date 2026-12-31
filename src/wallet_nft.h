@@ -136,4 +136,37 @@ std::string dapp_submit_nft_gate_proof(FfiSdkEngine *engine,
                                        const std::string &submission_id,
                                        const std::string &proof_payload);
 
+/**
+ * @brief Lists verified built-in LNS Jef NFT SDK mint-program collections (v1-v5).
+ */
+std::string list_known_mint_collections(FfiSdkEngine *engine);
+
+/**
+ * @brief Inspects and cryptographically verifies an LNS Jef NFT SDK mint collection by
+ * config or known definition ID.
+ */
+std::string inspect_mint_collection(FfiSdkEngine *engine,
+                                    const std::string &config_or_def_id);
+
+/**
+ * @brief Reads and sanitizes the on-chain mint copy record (edition number,
+ * prompt, or game note).
+ */
+std::string get_minted_copy_info(FfiSdkEngine *engine,
+                                 const std::string &holding_account_id,
+                                 const std::string &definition_id,
+                                 const std::string &config_id);
+
+/**
+ * @brief Proposes a public mint-claim transaction via the standard approval
+ * prompt. Passing an empty `holding_account_id` auto-creates and persists a
+ * fresh Public holding slot.
+ */
+std::string claim_minted_nft(FfiSdkEngine *engine,
+                             const std::string &session_id,
+                             const std::string &config_id,
+                             const std::string &payer_account_id,
+                             const std::string &holding_account_id,
+                             const std::string &prompt);
+
 } // namespace wallet_nft
