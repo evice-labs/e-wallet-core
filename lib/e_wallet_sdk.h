@@ -596,6 +596,36 @@ char *e_wallet_set_account_label(struct FfiSdkEngine *engine,
  */
 char *e_wallet_sdk_info(struct FfiSdkEngine *engine);
 
+/**
+ * Lists verified built-in LNS Jef NFT SDK mint-program collections (v1-v5) on testnet.
+ */
+char *e_wallet_list_known_mint_collections(struct FfiSdkEngine *engine);
+
+/**
+ * Inspects and cryptographically verifies an LNS Jef NFT SDK mint collection by config or known definition ID.
+ */
+char *e_wallet_inspect_mint_collection(struct FfiSdkEngine *engine,
+                                       const char *config_or_def_id);
+
+/**
+ * Reads and sanitizes the on-chain mint copy record (edition number, prompt, or game note).
+ */
+char *e_wallet_get_minted_copy_info(struct FfiSdkEngine *engine,
+                                    const char *holding_account_id,
+                                    const char *definition_id,
+                                    const char *config_id_opt);
+
+/**
+ * Proposes a public mint-claim transaction via the standard approval prompt.
+ * Passing NULL or empty `holding_account_id_opt` auto-creates and persists a fresh Public holding slot.
+ */
+char *e_wallet_propose_claim_minted_nft(struct FfiSdkEngine *engine,
+                                        const char *session_id,
+                                        const char *config_id,
+                                        const char *payer_account_id,
+                                        const char *holding_account_id_opt,
+                                        const char *prompt_opt);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif  // __cplusplus

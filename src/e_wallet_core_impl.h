@@ -190,6 +190,16 @@ public:
                                      const std::string &expectedContext,
                                      const std::string &submissionId,
                                      const std::string &proofPayload);
+  std::string listKnownMintCollections();
+  std::string inspectMintCollection(const std::string &configOrDefId);
+  std::string getMintedCopyInfo(const std::string &holdingAccountId,
+                                const std::string &definitionId,
+                                const std::string &configId);
+  std::string claimMintedNft(const std::string &sessionId,
+                             const std::string &configId,
+                             const std::string &payerAccountId,
+                             const std::string &holdingAccountId,
+                             const std::string &prompt);
 
   // Domain 11: Logos Storage & NFT Media Privacy (wallet_storage)
   std::string getMediaPrivacyPolicy();
