@@ -2,6 +2,19 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.5.1] - 2027-01-02
+
+### Mint Claim IPC, Per-Copy Artwork, Wallez Pioneer Edition & SDK v0.5.1 Sync
+- **Domain 10 — Mint Collection & Claim IPC (`src/wallet_nft.{h,cpp}`, `src/e_wallet_core_impl.{h,cpp}` — PR #25):**
+  - Added `listKnownMintCollections`, `inspectMintCollection`, `getMintedCopyInfo`, and `claimMintedNft`, bringing exported C-ABI / IPC coverage to **82** symbols (**4** new methods since `v0.5.0`).
+- **Obsolete Windows Library Cleanup (`lib/x86_64-windows/` — PR #27):**
+  - Removed obsolete `v0.3.0` prebuilt Windows libraries from the repository and updated README layout references.
+- **Documentation Sync (`README.md` — PR #24, #25, #26):**
+  - Updated SDK NFT doc links to `docs/nft`, documented mint claim IPC methods and RGBA8 media previews, and documented `zombie-art` drawn previews in Domains 10 and 11.
+- **Vendored SDK `v0.5.1` Binaries & Version Bump (`lib/`, `metadata.json`):**
+  - Synced Linux `lib/x86_64-linux/libe_wallet_sdk.so` (`82` `e_wallet_*` symbols) and macOS Apple Silicon `lib/aarch64-darwin/libe_wallet_sdk.dylib` (`CI (macOS)` run `53172576080`) from Evice Wallet SDK `v0.5.1` (includes private NFT catalog fix, **Wallez Pioneer Edition**, `zombie-art`, `Lanczos3` preview downscaling, `has_per_copy_picture`, and public copy-info caching).
+  - Bumped module version in `metadata.json` from `0.5.0` to `0.5.1`.
+
 ## [v0.5.0] - 2026-12-25
 
 ### Native NFT, Logos Storage Media, ZK Membership Proofs, ProofOnly & On-Chain Gate IPC
