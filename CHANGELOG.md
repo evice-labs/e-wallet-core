@@ -2,6 +2,13 @@
 
 All notable changes to the Evice Wallet Core Module are documented in this file.
 
+## [v0.5.2] - 2027-01-02
+
+### Vendored SDK v0.5.2 Sync (Redeployed Wallez Pioneer Edition)
+- **Vendored SDK `v0.5.2` Binary & Version Bump (`lib/`, `metadata.json`):**
+  - Rebuilt and synced Linux `lib/x86_64-linux/libe_wallet_sdk.so` (`82` `e_wallet_*` symbols) and macOS Apple Silicon `lib/aarch64-darwin/libe_wallet_sdk.dylib` (`CI (macOS)` run `53260931791`) from Evice Wallet SDK `v0.5.2` with the redeployed Testnet 0.4 **Wallez Pioneer Edition** collection (`CONFIG_ID` `BKvXYBmZhrGegEkU5g8nyg6vHVwgNaT4XQQzvrnheUjU`, `DEFINITION_ID` `BJYkfhU5ECH3myGBSP1nR3S3GcXeiC5ZMnmYgBZ8hoNK`, block `38677`).
+  - Bumped module version in `metadata.json` from `0.5.1` to `0.5.2`.
+
 ## [v0.5.1] - 2027-01-02
 
 ### Mint Claim IPC, Per-Copy Artwork, Wallez Pioneer Edition & SDK v0.5.1 Sync
